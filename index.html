@@ -451,10 +451,7 @@
       return true;
     }
 
-    function canDelete() {
-      return !isConnected() || authUser.role === 'owner' || authUser.canDelete === true;
-    }
-
+    /* -------------------- INDEXEDDB PHOTO STORAGE -------------------- */
     function openPhotoDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) {
@@ -474,64 +471,119 @@
     }
 
     async function idbPutPhoto(id, dataUrl) {
+      if (!id || !dataUrl) return;
       photoCache[id] = dataUrl;
       try {
         const db = await openPhotoDB();
-        await new Promise((res, rej) => {
+        await new Promise((resolve, reject) => {
           const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
           tx.objectStore(PHOTO_STORE_NAME).put(dataUrl, id);
-          tx.oncomplete = res;
-          tx.onerror = () => rej(tx.error);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {}
+      } catch (err) {
+        console.error('IndexedDB save failed:', err);
+      }
     }
 
     async function idbDeletePhoto(id) {
       delete photoCache[id];
       try {
         const db = await openPhotoDB();
-        await new Promise((res, rej) => {
+        await new Promise((resolve, reject) => {
           const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
           tx.objectStore(PHOTO_STORE_NAME).delete(id);
-          tx.oncomplete = res;
-          tx.onerror = () => rej(tx.error);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {}
+      } catch (err) {
+        console.error('IndexedDB delete failed:', err);
+      }
     }
 
     async function idbClearPhotos() {
       photoCache = {};
       try {
         const db = await openPhotoDB();
-        await new Promise((res, rej) => {
+        await new Promise((resolve, reject) => {
           const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
           tx.objectStore(PHOTO_STORE_NAME).clear();
-          tx.oncomplete = res;
-          tx.onerror = () => rej(tx.error);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
         });
-      } catch (e) {}
+      } catch (err) {
+        console.error('IndexedDB clear failed:', err);
+      }
     }
 
     async function initPhotoCache() {
       try {
         const db = await openPhotoDB();
-        await new Promise((res, rej) => {
+        await new Promise((resolve, reject) => {
           const tx = db.transaction(PHOTO_STORE_NAME, 'readonly');
           const req = tx.objectStore(PHOTO_STORE_NAME).openCursor();
           req.onsuccess = (e) => {
-            const c = e.target.result;
-            if (c) {
-              photoCache[c.key] = c.value;
-              c.continue();
-            } else res();
+            const cursor = e.target.result;
+            if (cursor) {
+              photoCache[cursor.key] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve();
+            }
           };
-          req.onerror = () => rej(req.error);
+          req.onerror = () => reject(req.error);
         });
-      } catch (e) {}
+      } catch (err) {
+        console.error('IndexedDB load failed:', err);
+      }
     }
 
-    /* ==================== PERSISTENCE & SHEETS SYNC ==================== */
+    /* -------------------- PERSISTENCE & CONFIG -------------------- */
+    function stripPhotosForSync(sarees) {
+      return sarees.map((s) => {
+        const { photo, ...rest } = s;
+        return rest;
+      });
+    }
+
+    function loadSheetsConfig() {
+      try {
+        const raw = localStorage.getItem(SHEETS_CFG_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          sheetsConfig = {
+            scriptUrl: p.scriptUrl || '',
+            pin: p.pin || '',
+            autoSync: p.autoSync !== false,
+            lastSyncedAt: p.lastSyncedAt || '',
+          };
+        }
+        const rawAuth = localStorage.getItem(AUTH_KEY);
+        if (rawAuth) {
+          const a = JSON.parse(rawAuth);
+          authUser = {
+            name: a.name || 'Owner',
+            role: 'owner',
+            canSeeProfit: true,
+            canDelete: true,
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load config:', err);
+      }
+    }
+
+    function saveSheetsConfig() {
+      try {
+        localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify(sheetsConfig));
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authUser));
+      } catch (err) {
+        console.error('Failed to save config:', err);
+      }
+    }
+
     function loadState() {
+      loadSheetsConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -541,102 +593,271 @@
           state.sales = Array.isArray(p.sales) ? p.sales : [];
           state.customHubs = Array.isArray(p.customHubs) ? p.customHubs : [];
         }
-      } catch (e) {}
-      try {
-        const cfg = localStorage.getItem(SHEETS_CFG_KEY);
-        if (cfg) sheetsConfig = { ...sheetsConfig, ...JSON.parse(cfg) };
-      } catch (e) {}
-      try {
-        const u = localStorage.getItem(AUTH_KEY);
-        if (u) {
-          const parsed = JSON.parse(u);
-          authUser = {
-            name: parsed.name || 'Owner',
-            role: 'owner',
-            canSeeProfit: true,
-            canDelete: true,
-          };
-        }
-      } catch (e) {}
-    }
-
-    function saveAuthUser() {
-      try {
-        localStorage.setItem(AUTH_KEY, JSON.stringify(authUser));
-      } catch (e) {}
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
     }
 
     function saveState() {
       try {
-        const textSarees = state.sarees.map(({ photo, ...rest }) => rest);
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
             lots: state.lots,
-            sarees: textSarees,
+            sarees: stripPhotosForSync(state.sarees),
             sales: state.sales,
             customHubs: state.customHubs,
           })
         );
-      } catch (e) {
-        showToast('Storage limit reached — export backup.', 'error');
+      } catch (err) {
+        console.error('Failed to save state:', err);
+        showToast('Storage full! Export a JSON backup.', 'error');
       }
     }
 
-    function saveSheetsConfig() {
+    /* -------------------- THEME & PREVIEW FRAME -------------------- */
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const moon = document.getElementById('icon-moon');
+      const sun = document.getElementById('icon-sun');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', isDark);
+        sun.classList.toggle('hidden', !isDark);
+      }
+    }
+
+    function initTheme() {
+      let saved = null;
       try {
-        localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify(sheetsConfig));
+        saved = localStorage.getItem(THEME_KEY);
+      } catch (e) {}
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
       } catch (e) {}
     }
 
+    function togglePreviewFrame() {
+      const body = document.body;
+      const btn = document.getElementById('frame-toggle-btn');
+      const isPhone = body.classList.contains('phone-frame-mode');
+      body.classList.toggle('phone-frame-mode', !isPhone);
+      body.classList.toggle('full-width-mode', isPhone);
+      if (btn) btn.textContent = isPhone ? 'Phone Frame' : 'Full Width';
+    }
+
+    /* -------------------- LOCK SCREEN & TEAM AUTH -------------------- */
+    function showLockScreen() {
+      const lock = document.getElementById('lock-screen');
+      const urlWrap = document.getElementById('lock-url-wrap');
+      const urlInput = document.getElementById('lock-url-input');
+      const changeBtn = document.getElementById('lock-change-url-btn');
+      const offlineBtn = document.getElementById('lock-offline-btn');
+      const errBox = document.getElementById('lock-error');
+
+      if (urlInput) urlInput.value = sheetsConfig.scriptUrl || '';
+      if (sheetsConfig.scriptUrl) {
+        urlWrap?.classList.add('hidden');
+        changeBtn?.classList.remove('hidden');
+        offlineBtn?.classList.add('hidden');
+      } else {
+        urlWrap?.classList.remove('hidden');
+        changeBtn?.classList.add('hidden');
+        offlineBtn?.classList.remove('hidden');
+      }
+      errBox?.classList.add('hidden');
+      lock?.classList.remove('hidden');
+      updateSyncPill();
+    }
+
+    function hideLockScreen() {
+      document.getElementById('lock-screen')?.classList.add('hidden');
+      updateSyncPill();
+    }
+
+    function toggleLockUrlField() {
+      document.getElementById('lock-url-wrap')?.classList.toggle('hidden');
+    }
+
+    function toggleLockPinVisibility() {
+      const input = document.getElementById('lock-pin-input');
+      const eye = document.getElementById('lock-pin-eye');
+      if (!input || !eye) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      eye.textContent = isPass ? 'Hide' : 'Show';
+    }
+
+    function setLockError(msg) {
+      const el = document.getElementById('lock-error');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function handleUnlockSubmit(e) {
+      e.preventDefault();
+      const urlVal = (document.getElementById('lock-url-input')?.value || sheetsConfig.scriptUrl || '').trim();
+      const pinVal = (document.getElementById('lock-pin-input')?.value || '').trim();
+      const btn = document.getElementById('lock-submit-btn');
+
+      if (!urlVal || !urlVal.includes('/exec')) {
+        document.getElementById('lock-url-wrap')?.classList.remove('hidden');
+        setLockError('Please enter a valid Apps Script Web App URL ending in /exec.');
+        return;
+      }
+      if (!pinVal) {
+        setLockError('Please enter your personal passcode.');
+        return;
+      }
+
+      setLockError('');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Verifying…';
+      }
+
+      try {
+        const sep = urlVal.includes('?') ? '&' : '?';
+        const res = await fetch(`${urlVal}${sep}action=pull&pin=${encodeURIComponent(pinVal)}`, {
+          method: 'GET',
+          redirect: 'follow',
+        });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) throw new Error(json.error || 'Access denied.');
+
+        sheetsConfig.scriptUrl = urlVal;
+        sheetsConfig.pin = pinVal;
+        sheetsConfig.lastSyncedAt = new Date().toISOString();
+        authUser = {
+          name: (json.user && json.user.name) || 'Owner',
+          role: 'owner',
+          canSeeProfit: true,
+          canDelete: true,
+        };
+        applyPulledData(json);
+        saveSheetsConfig();
+        sessionStorage.setItem(SESSION_KEY, '1');
+        syncState = 'synced';
+        hideLockScreen();
+        render();
+        showToast(`Welcome, ${authUser.name}!`);
+      } catch (err) {
+        setLockError(formatSyncError(err));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Unlock & Sync';
+        }
+      }
+    }
+
+    function unlockOfflineDemo() {
+      sessionStorage.setItem(SESSION_KEY, 'offline');
+      hideLockScreen();
+      render();
+      showToast('Opened in Offline Preview mode.');
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      closeBottomSheet();
+      const pinInput = document.getElementById('lock-pin-input');
+      if (pinInput) pinInput.value = '';
+      showLockScreen();
+    }
+
+    function signOutDevice() {
+      sessionStorage.removeItem(SESSION_KEY);
+      sheetsConfig.pin = '';
+      authUser = { name: 'Owner', role: 'owner', canSeeProfit: true, canDelete: true };
+      saveSheetsConfig();
+      closeBottomSheet();
+      const pinInput = document.getElementById('lock-pin-input');
+      if (pinInput) pinInput.value = '';
+      showLockScreen();
+    }
+
+    /* -------------------- GOOGLE SHEETS TEXT-ONLY SYNC -------------------- */
     function updateSyncPill() {
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-label');
-      const refreshIcon = document.getElementById('icon-refresh');
-      const refreshBtn = document.getElementById('header-refresh-btn');
-      if (refreshIcon) refreshIcon.classList.toggle('animate-spin', isPulling);
-      if (refreshBtn) refreshBtn.classList.toggle('hidden', !isConnected());
+      const sub = document.getElementById('header-subtitle');
       if (!dot || !label) return;
-      if (!sheetsConfig.scriptUrl) {
+
+      if (!isConnected()) {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
-        label.textContent = 'Local';
-      } else if (syncState === 'syncing' || isPulling) {
+        label.textContent = 'Offline';
+        if (sub) sub.textContent = 'Chennai Saree Hub';
+        return;
+      }
+      if (syncState === 'syncing' || isPulling) {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
-        label.textContent = 'Syncing';
+        label.textContent = 'Syncing…';
       } else if (syncState === 'error') {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        label.textContent = 'Error';
+        label.textContent = 'Sync Error';
       } else {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-        label.textContent = authUser.name || 'Synced';
+        label.textContent = authUser.name || 'Live';
+      }
+      if (sub) sub.textContent = 'Sheets Synced';
+    }
+
+    async function parseAppsScriptResponse(res) {
+      const raw = await res.text();
+      if (!raw) throw new Error('Empty response from Google Apps Script.');
+      if (raw.trim().startsWith('<')) {
+        throw new Error('Google returned a login page. Redeploy Apps Script with "Who has access: Anyone" and use the /exec URL.');
+      }
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        throw new Error('Invalid JSON from Apps Script: ' + raw.slice(0, 80));
       }
     }
 
-    async function parseSheetJSON(res) {
-      const text = await res.text();
-      if (!text) throw new Error('Empty response from Apps Script.');
-      if (text.trim().startsWith('<')) {
-        throw new Error('Google returned a login page. Ensure Apps Script is deployed with "Who has access: Anyone" and use the /exec URL.');
+    function formatSyncError(err) {
+      const msg = (err && err.message) || 'Unknown sync error';
+      if (msg.toLowerCase().includes('failed to fetch')) {
+        return 'Network/CORS error. Check your /exec URL and ensure Apps Script access is set to "Anyone".';
       }
-      return JSON.parse(text);
+      if (msg.toLowerCase().includes('invalid passcode') || msg.toLowerCase().includes('invalid pin')) {
+        return 'Invalid passcode. Verify your code in TEAM_USERS inside Code.gs.';
+      }
+      return msg;
     }
 
     function applyPulledData(json) {
-      const existingBySku = {};
+      const prevBySku = {};
       state.sarees.forEach((s) => {
-        existingBySku[(s.sku || '').toLowerCase()] = s;
+        prevBySku[(s.sku || '').toLowerCase()] = s;
       });
 
       state.lots = Array.isArray(json.lots) ? json.lots : [];
       state.sarees = (Array.isArray(json.sarees) ? json.sarees : []).map((s, idx) => {
-        const prev = existingBySku[(s.sku || '').toLowerCase()];
+        const prev = prevBySku[(s.sku || '').toLowerCase()];
         const id = prev ? prev.id : 'SAR-SH-' + idx + '-' + s.sku;
         return {
           ...s,
           id,
-          wholesaler: s.wholesaler || (prev ? prev.wholesaler : ''),
           swatch: prev ? prev.swatch : SWATCHES[idx % SWATCHES.length].grad,
-          photo: '',
           hasPhoto: Boolean(photoCache[id]),
         };
       });
@@ -653,74 +874,109 @@
 
       state.lots.forEach((l) => rememberHub(l.hub));
       state.sarees.forEach((s) => rememberHub(s.hub));
-
-      if (json.user) {
-        authUser = {
-          name: json.user.name || 'Owner',
-          role: 'owner',
-          canSeeProfit: true,
-          canDelete: true,
-        };
-        saveAuthUser();
-      }
       saveState();
     }
 
-    function revokeSession(reason) {
-      sessionStorage.removeItem(SESSION_KEY);
-      sheetsConfig.pin = '';
-      saveSheetsConfig();
-      state.lots = [];
-      state.sarees = [];
-      state.sales = [];
-      saveState();
-      closeBottomSheet();
-      showLockScreen(reason || 'Access revoked or passcode changed. Please sign in again.');
+    async function syncActionToSheet(action, data) {
+      if (!isConnected() || !sheetsConfig.autoSync || !sheetsConfig.pin) return;
+      syncState = 'syncing';
+      updateSyncPill();
+      try {
+        const res = await fetch(sheetsConfig.scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, pin: sheetsConfig.pin, data }),
+        });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) {
+          if (String(json.error || '').toLowerCase().includes('passcode')) {
+            syncState = 'error';
+            updateSyncPill();
+            signOutDevice();
+            setLockError('Your passcode was removed or changed. Please sign in again.');
+            return;
+          }
+          throw new Error(json.error || 'Sync rejected');
+        }
+        if (json.user && json.user.name) {
+          authUser.name = json.user.name;
+        }
+        sheetsConfig.lastSyncedAt = new Date().toISOString();
+        saveSheetsConfig();
+        syncState = 'synced';
+      } catch (err) {
+        console.error('Sync error:', err);
+        syncState = 'error';
+        showToast('Sheet sync failed: ' + formatSyncError(err), 'error');
+      } finally {
+        updateSyncPill();
+      }
     }
 
     async function pullFromSheet(opts = {}) {
       const silent = Boolean(opts.silent);
-      if (!sheetsConfig.scriptUrl || !sheetsConfig.pin) {
-        if (!silent) showToast('Connect your Google Sheet in Settings first.', 'warn');
+      if (!isConnected()) {
+        if (!silent) showToast('Connect your Google Sheet in Settings first.', 'error');
         return false;
       }
-      if (isPulling) return false;
+      if (!sheetsConfig.pin) {
+        showLockScreen();
+        return false;
+      }
       isPulling = true;
       syncState = 'syncing';
+      document.getElementById('icon-refresh')?.classList.add('animate-spin');
       updateSyncPill();
       try {
         const sep = sheetsConfig.scriptUrl.includes('?') ? '&' : '?';
-        const url = `${sheetsConfig.scriptUrl}${sep}action=pull&pin=${encodeURIComponent(sheetsConfig.pin)}`;
-        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const json = await parseSheetJSON(res);
+        const res = await fetch(
+          `${sheetsConfig.scriptUrl}${sep}action=pull&pin=${encodeURIComponent(sheetsConfig.pin)}`,
+          { method: 'GET', redirect: 'follow' }
+        );
+        const json = await parseAppsScriptResponse(res);
         if (!json.ok) {
-          const errMsg = json.error || 'Pull rejected';
-          if (errMsg.toLowerCase().includes('passcode') || errMsg.toLowerCase().includes('access denied')) {
-            isPulling = false;
-            revokeSession(errMsg);
+          if (String(json.error || '').toLowerCase().includes('passcode')) {
+            signOutDevice();
+            setLockError('Your passcode was removed or changed.');
             return false;
           }
-          throw new Error(errMsg);
+          throw new Error(json.error || 'Pull failed');
+        }
+        if (json.user && json.user.name) {
+          authUser = {
+            name: json.user.name,
+            role: 'owner',
+            canSeeProfit: true,
+            canDelete: true,
+          };
         }
         applyPulledData(json);
         sheetsConfig.lastSyncedAt = new Date().toISOString();
         saveSheetsConfig();
         syncState = 'synced';
-        isPulling = false;
         render();
-        if (!silent) showToast(`Synced ${state.sarees.length} saree(s) & ${state.sales.length} sale(s)!`);
+        if (!silent) {
+          showToast(`Synced ${state.lots.length} lots, ${state.sarees.length} sarees.`);
+        }
         return true;
       } catch (err) {
-        isPulling = false;
+        console.error('Pull error:', err);
         syncState = 'error';
-        updateSyncPill();
-        if (!silent) showToast('Sync failed: ' + (err.message || 'Check connection'), 'warn');
+        if (!silent) showToast(formatSyncError(err), 'error');
         return false;
+      } finally {
+        isPulling = false;
+        document.getElementById('icon-refresh')?.classList.remove('animate-spin');
+        updateSyncPill();
       }
     }
 
     async function pushAllToSheet() {
-      if (!sheetsConfig.scriptUrl || !sheetsConfig.pin) return;
+      if (!isConnected() || !sheetsConfig.pin) {
+        showToast('Connect your Google Sheet in Settings first.', 'error');
+        return;
+      }
       syncState = 'syncing';
       updateSyncPill();
       try {
@@ -733,251 +989,42 @@
             pin: sheetsConfig.pin,
             data: {
               lots: state.lots,
-              sarees: state.sarees.map(({ photo, ...rest }) => rest),
+              sarees: stripPhotosForSync(state.sarees),
               sales: state.sales,
             },
           }),
         });
-        const json = await parseSheetJSON(res);
+        const json = await parseAppsScriptResponse(res);
         if (!json.ok) throw new Error(json.error || 'Push failed');
         sheetsConfig.lastSyncedAt = new Date().toISOString();
         saveSheetsConfig();
         syncState = 'synced';
-        updateSyncPill();
-        showToast('All local data pushed to Google Sheet!');
+        showToast('All data pushed to Google Sheets!');
       } catch (err) {
         syncState = 'error';
-        updateSyncPill();
-        showToast('Push failed: ' + (err.message || 'Check role & URL'), 'error');
-      }
-    }
-
-    async function syncActionToSheet(action, data) {
-      if (!sheetsConfig.scriptUrl || !sheetsConfig.autoSync) return;
-      syncState = 'syncing';
-      updateSyncPill();
-      try {
-        const res = await fetch(sheetsConfig.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, pin: sheetsConfig.pin, data }),
-        });
-        const json = await parseSheetJSON(res);
-        if (!json.ok) {
-          const errMsg = json.error || 'Sync rejected';
-          if (errMsg.toLowerCase().includes('passcode') || errMsg.toLowerCase().includes('access denied')) {
-            revokeSession(errMsg);
-            return;
-          }
-          throw new Error(errMsg);
-        }
-        sheetsConfig.lastSyncedAt = new Date().toISOString();
-        saveSheetsConfig();
-        syncState = 'synced';
-        updateSyncPill();
-      } catch (err) {
-        syncState = 'error';
-        updateSyncPill();
-        showToast('Sheet sync issue: ' + (err.message || 'check Settings'), 'warn');
-      }
-    }
-
-    /* ==================== TEAM LOCK SCREEN LOGIC ==================== */
-    function showLockScreen(errorMsg) {
-      const ls = document.getElementById('lock-screen');
-      const urlWrap = document.getElementById('lock-url-wrap');
-      const urlInput = document.getElementById('lock-url-input');
-      const changeBtn = document.getElementById('lock-change-url-btn');
-      const pinInput = document.getElementById('lock-pin-input');
-      const offlineBtn = document.getElementById('lock-offline-btn');
-      const errBox = document.getElementById('lock-error');
-
-      if (!ls) return;
-      const hasUrl = Boolean(sheetsConfig.scriptUrl);
-      urlInput.value = sheetsConfig.scriptUrl || '';
-      urlWrap.classList.toggle('hidden', hasUrl);
-      changeBtn.classList.toggle('hidden', !hasUrl);
-      offlineBtn.classList.toggle('hidden', hasUrl);
-      pinInput.value = '';
-      pinInput.type = 'password';
-      document.getElementById('lock-pin-eye').textContent = 'Show';
-
-      if (errorMsg) {
-        errBox.textContent = errorMsg;
-        errBox.classList.remove('hidden');
-      } else {
-        errBox.classList.add('hidden');
-      }
-      ls.classList.remove('hidden');
-      ls.classList.add('flex');
-    }
-
-    function hideLockScreen() {
-      const ls = document.getElementById('lock-screen');
-      if (!ls) return;
-      ls.classList.add('hidden');
-      ls.classList.remove('flex');
-    }
-
-    function toggleLockUrlField() {
-      document.getElementById('lock-url-wrap')?.classList.toggle('hidden');
-    }
-
-    function toggleLockPinVisibility() {
-      const inp = document.getElementById('lock-pin-input');
-      const btn = document.getElementById('lock-pin-eye');
-      if (!inp || !btn) return;
-      const isHidden = inp.type === 'password';
-      inp.type = isHidden ? 'text' : 'password';
-      btn.textContent = isHidden ? 'Hide' : 'Show';
-    }
-
-    async function handleUnlockSubmit(e) {
-      e.preventDefault();
-      const urlInput = document.getElementById('lock-url-input');
-      const pinInput = document.getElementById('lock-pin-input');
-      const btn = document.getElementById('lock-submit-btn');
-      const errBox = document.getElementById('lock-error');
-
-      const url = (urlInput && urlInput.value.trim()) || sheetsConfig.scriptUrl;
-      const pin = (pinInput && pinInput.value.trim()) || '';
-
-      errBox.classList.add('hidden');
-      if (!url || !url.includes('/exec')) {
-        errBox.textContent = 'Please paste a valid Google Apps Script Web App URL ending in /exec.';
-        errBox.classList.remove('hidden');
-        document.getElementById('lock-url-wrap')?.classList.remove('hidden');
-        return;
-      }
-      if (!pin) {
-        errBox.textContent = 'Please enter your personal passcode.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Verifying…';
-      try {
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}action=pull&pin=${encodeURIComponent(pin)}`, {
-          method: 'GET',
-          redirect: 'follow',
-        });
-        const json = await parseSheetJSON(res);
-        if (!json.ok) {
-          throw new Error(json.error || 'Invalid passcode');
-        }
-        sheetsConfig.scriptUrl = url;
-        sheetsConfig.pin = pin;
-        sheetsConfig.autoSync = true;
-        sheetsConfig.lastSyncedAt = new Date().toISOString();
-        saveSheetsConfig();
-        applyPulledData(json);
-        sessionStorage.setItem(SESSION_KEY, '1');
-        syncState = 'synced';
-        hideLockScreen();
-        render();
-        showToast(`Welcome, ${authUser.name}! Synced live.`);
-      } catch (err) {
-        const msg = (err && err.message) || 'Verification failed';
-        // Allow offline unlock only if same device already authenticated this exact URL + PIN
-        if (
-          msg.toLowerCase().includes('failed to fetch') &&
-          sheetsConfig.scriptUrl === url &&
-          sheetsConfig.pin === pin &&
-          pin
-        ) {
-          sessionStorage.setItem(SESSION_KEY, '1');
-          syncState = 'error';
-          hideLockScreen();
-          render();
-          showToast('Offline — showing last synced data.', 'warn');
-        } else {
-          errBox.textContent = msg.toLowerCase().includes('failed to fetch')
-            ? 'Cannot reach Google Sheet. Check internet, /exec URL, and ensure Apps Script access is set to "Anyone".'
-            : msg;
-          errBox.classList.remove('hidden');
-        }
+        showToast('Push failed: ' + formatSyncError(err), 'error');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Unlock & Sync';
+        updateSyncPill();
       }
     }
 
-    function unlockOfflineDemo() {
-      authUser = { name: 'Owner', role: 'owner', canSeeProfit: true, canDelete: true };
-      sessionStorage.setItem(SESSION_KEY, 'offline');
-      hideLockScreen();
-      render();
-    }
-
-    function lockApp() {
-      sessionStorage.removeItem(SESSION_KEY);
-      closeBottomSheet();
-      showLockScreen();
-    }
-
-    function signOutDevice() {
-      sessionStorage.removeItem(SESSION_KEY);
-      sheetsConfig.pin = '';
-      saveSheetsConfig();
-      state.lots = [];
-      state.sarees = [];
-      state.sales = [];
-      authUser = { name: 'Owner', role: 'owner', canSeeProfit: true, canDelete: true };
-      saveAuthUser();
-      saveState();
-      closeBottomSheet();
-      showLockScreen('Signed out. Enter another passcode to switch users.');
-    }
-
-    /* ==================== THEME & PREVIEW FRAME ==================== */
-    function applyTheme(t) {
-      const dark = t === 'dark';
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-      document.getElementById('icon-moon')?.classList.toggle('hidden', dark);
-      document.getElementById('icon-sun')?.classList.toggle('hidden', !dark);
-    }
-
-    function initTheme() {
-      let saved = null;
-      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-      if (saved === 'dark' || saved === 'light') applyTheme(saved);
-      else applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    }
-
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-    }
-
-    function togglePreviewFrame() {
-      const isFrame = document.body.classList.contains('phone-frame-mode');
-      document.body.classList.toggle('phone-frame-mode', !isFrame);
-      document.body.classList.toggle('full-width-mode', isFrame);
-      const btn = document.getElementById('frame-toggle-btn');
-      if (btn) btn.textContent = isFrame ? 'Phone Frame' : 'Full Width';
-    }
-
-    /* ==================== UTILITIES ==================== */
+    /* -------------------- HELPERS -------------------- */
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
     }
 
-    function formatINR(v) {
-      const n = Number(v) || 0;
+    function formatINR(val) {
+      const n = Number(val) || 0;
       return (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
     }
 
-    function formatPct(v) {
-      const n = Number(v);
+    function formatPct(val) {
+      const n = Number(val);
       return isFinite(n) ? n.toFixed(1) + '%' : '0.0%';
     }
 
-    function esc(s) {
-      return String(s == null ? '' : s)
+    function esc(str) {
+      return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -992,29 +1039,36 @@
       return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
     }
 
+    function rememberHub(hubName) {
+      const clean = String(hubName || '').trim();
+      if (!clean) return;
+      if (!state.customHubs.some((h) => h.toLowerCase() === clean.toLowerCase())) {
+        state.customHubs.push(clean);
+      }
+    }
+
     function getHubSuggestions() {
       const seen = new Set();
       const out = [];
-      [...DEFAULT_HUBS, ...state.customHubs, ...state.lots.map((l) => l.hub), ...state.sarees.map((s) => s.hub)].forEach((h) => {
+      const add = (h) => {
         const c = String(h || '').trim();
-        if (c && !seen.has(c.toLowerCase())) {
-          seen.add(c.toLowerCase());
+        if (!c) return;
+        const k = c.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
           out.push(c);
         }
-      });
+      };
+      DEFAULT_HUBS.forEach(add);
+      state.customHubs.forEach(add);
+      state.lots.forEach((l) => add(l.hub));
+      state.sarees.forEach((s) => add(s.hub));
       return out;
     }
 
-    function getHubPrefix(h) {
-      const letters = String(h || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase();
+    function getHubPrefix(hubName) {
+      const letters = String(hubName || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase();
       return letters || 'DIR';
-    }
-
-    function rememberHub(h) {
-      const c = String(h || '').trim();
-      if (c && !state.customHubs.some((x) => x.toLowerCase() === c.toLowerCase())) {
-        state.customHubs.push(c);
-      }
     }
 
     function getSaleForSaree(sareeId) {
@@ -1024,7 +1078,12 @@
     function getSareeNetProfit(saree) {
       const sale = getSaleForSaree(saree.id);
       if (!sale) return 0;
-      return (Number(sale.soldPrice) || 0) - (Number(saree.landedCost) || 0) - (Number(sale.shipping) || 0) - (Number(sale.fee) || 0);
+      return (
+        (Number(sale.soldPrice) || 0) -
+        (Number(saree.landedCost) || 0) -
+        (Number(sale.shipping) || 0) -
+        (Number(sale.fee) || 0)
+      );
     }
 
     function getClearanceItems() {
@@ -1037,7 +1096,9 @@
         if (s.lotId) {
           const lot = state.lots.find((l) => l.id === s.lotId);
           if (lot && Number(lot.qty) > 1) {
-            const left = state.sarees.filter((x) => x.lotId === s.lotId && (x.status === 'In Stock' || x.status === '24h Hold')).length;
+            const left = state.sarees.filter(
+              (x) => x.lotId === s.lotId && (x.status === 'In Stock' || x.status === '24h Hold')
+            ).length;
             if (left === 1) isBroken = true;
           }
         }
@@ -1048,51 +1109,46 @@
 
     function showToast(msg, type) {
       const slot = document.getElementById('toast-slot');
+      if (!slot) return;
       const el = document.createElement('div');
-      const bg =
+      const cls =
         type === 'error'
           ? 'bg-rose-700 text-white'
-          : type === 'warn'
-          ? 'bg-amber-600 text-white'
-          : 'bg-stone-900 text-white';
-      el.className = `px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold text-center max-w-full ${bg}`;
+          : 'bg-stone-900/95 text-white';
+      el.className = `px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold text-center max-w-[92%] transition-opacity duration-200 ${cls}`;
       el.textContent = msg;
       slot.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
+        setTimeout(() => el.remove(), 220);
       }, 2400);
     }
 
-    /* ==================== SAMPLE DATA TOGGLE (FOR UI TESTING) ==================== */
-    function loadSampleDataForUI() {
-      const d40 = new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10);
-      const d10 = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+    function loadSampleUI() {
+      const d = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
       state.lots = [
-        { id: 'LOT-001', purchaseDate: d40, wholesaler: 'Sri Murugan Silks', hub: 'Elampillai', qty: 4, bill: 4400, transport: 240, packaging: 160, totalInvestment: 4800, extraCostPerPc: 100 },
-        { id: 'LOT-002', purchaseDate: d10, wholesaler: 'Madurai Weaves', hub: 'Madurai', qty: 5, bill: 3250, transport: 200, packaging: 150, totalInvestment: 3600, extraCostPerPc: 70 },
+        { id: 'LOT-001', purchaseDate: d(42), wholesaler: 'Sri Murugan Tex', hub: 'Elampillai', qty: 4, bill: 4000, transport: 200, packaging: 120, totalInvestment: 4320, extraCostPerPc: 80 },
+        { id: 'LOT-002', purchaseDate: d(8), wholesaler: 'Madurai Weaves', hub: 'Madurai', qty: 3, bill: 2700, transport: 150, packaging: 90, totalInvestment: 2940, extraCostPerPc: 80 },
       ];
       state.sarees = [
-        { id: 'SAR-DEMO-1', lotId: 'LOT-001', sku: 'ELM-FST-001', hub: 'Elampillai', wholesaler: 'Sri Murugan Silks', name: 'Soft Silk Temple Zari', purchaseDate: d40, category: 'Festive & Semi-Formal', fabric: 'Soft Silk', color: 'Temple Maroon', blouse: 'Contrast', washCare: 'Dry Clean Only', wholesalePrice: 1100, extraCost: 100, landedCost: 1200, sellingPrice: 2150, status: 'Sold', swatch: SWATCHES[0].grad },
-        { id: 'SAR-DEMO-2', lotId: 'LOT-001', sku: 'ELM-FST-002', hub: 'Elampillai', wholesaler: 'Sri Murugan Silks', name: 'Peacock Butta Soft Silk', purchaseDate: d40, category: 'Festive & Semi-Formal', fabric: 'Soft Silk', color: 'Peacock Teal', blouse: 'Contrast', washCare: 'Dry Clean Only', wholesalePrice: 1100, extraCost: 100, landedCost: 1200, sellingPrice: 2150, status: 'In Stock', swatch: SWATCHES[1].grad },
-        { id: 'SAR-DEMO-3', lotId: 'LOT-002', sku: 'MAD-DLY-003', hub: 'Madurai', wholesaler: 'Madurai Weaves', name: 'Chettinad Cotton Checks', purchaseDate: d10, category: 'Daily & Office Wear', fabric: 'Chettinad Cotton', color: 'Mustard Gold', blouse: 'Running', washCare: 'Home Wash', wholesalePrice: 650, extraCost: 70, landedCost: 720, sellingPrice: 1150, status: '24h Hold', swatch: SWATCHES[2].grad },
-        { id: 'SAR-DEMO-4', lotId: '', sku: 'KAN-BRD-004', hub: 'Kanchipuram', wholesaler: 'Direct Weaver', name: 'Bridal Korvai Semi Silk', purchaseDate: d10, category: 'Bridal & Muhurtham', fabric: 'Semi Kanjivaram', color: 'Rani Pink', blouse: 'Contrast', washCare: 'Dry Clean Only', wholesalePrice: 2800, extraCost: 100, landedCost: 2900, sellingPrice: 4950, status: 'In Stock', swatch: SWATCHES[4].grad },
+        { id: 'DEMO-1', lotId: 'LOT-001', sku: 'ELM-FST-001', hub: 'Elampillai', wholesaler: 'Sri Murugan Tex', name: 'Soft Silk Temple Zari', purchaseDate: d(42), category: 'Festive & Semi-Formal', fabric: 'Soft Silk', color: 'Temple Maroon', blouse: 'Contrast', washCare: 'Dry Clean Only', wholesalePrice: 1000, extraCost: 80, landedCost: 1080, sellingPrice: 1850, status: 'Sold', swatch: SWATCHES[0].grad },
+        { id: 'DEMO-2', lotId: 'LOT-001', sku: 'ELM-FST-002', hub: 'Elampillai', wholesaler: 'Sri Murugan Tex', name: 'Kora Tissue Border', purchaseDate: d(42), category: 'Festive & Semi-Formal', fabric: 'Soft Silk', color: 'Peacock Teal', blouse: 'Contrast', washCare: 'Dry Clean Only', wholesalePrice: 1000, extraCost: 80, landedCost: 1080, sellingPrice: 1900, status: 'In Stock', swatch: SWATCHES[1].grad },
+        { id: 'DEMO-3', lotId: 'LOT-002', sku: 'MAD-DLY-003', hub: 'Madurai', wholesaler: 'Madurai Weaves', name: 'Chettinad Daily Cotton', purchaseDate: d(8), category: 'Daily & Office Wear', fabric: 'Chettinad Cotton', color: 'Mustard Gold', blouse: 'Running', washCare: 'Home Wash', wholesalePrice: 900, extraCost: 80, landedCost: 980, sellingPrice: 1450, status: '24h Hold', swatch: SWATCHES[2].grad },
       ];
       state.sales = [
-        { id: 'ORD-001', sareeId: 'SAR-DEMO-1', sku: 'ELM-FST-001', date: d10, customer: 'Priya Subramanian', channel: 'WhatsApp', delivery: 'Porter/Rapido Same-Day', soldPrice: 2150, shipping: 80, fee: 0 },
+        { id: 'ORD-001', sareeId: 'DEMO-1', sku: 'ELM-FST-001', date: d(5), customer: 'Priya K.', channel: 'WhatsApp', delivery: 'Porter/Rapido Same-Day', soldPrice: 1850, shipping: 60, fee: 0 },
       ];
       saveState();
       render();
-      showToast('Loaded sample Chennai saree data to preview UI!');
+      showToast('Sample UI loaded locally (not pushed to Sheet).');
     }
 
-    /* ==================== NAVIGATION ==================== */
+    /* -------------------- NAVIGATION & RENDER -------------------- */
     function switchTab(tab) {
       state.tab = tab;
       render();
-      const scroller = document.getElementById('screen-root');
-      if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      const root = document.getElementById('screen-root');
+      if (root) root.scrollTop = 0;
     }
 
     function updateNavUI() {
@@ -1101,23 +1157,11 @@
         btn.classList.toggle('text-maroon', active);
         btn.classList.toggle('m-muted', !active);
       });
-      const clearCount = getClearanceItems().length;
+      const count = getClearanceItems().length;
       const badge = document.getElementById('nav-clear-badge');
       if (badge) {
-        badge.textContent = clearCount;
-        badge.classList.toggle('hidden', clearCount === 0);
-      }
-      const sub = document.getElementById('header-subtitle');
-      const labels = {
-        home: 'Business Pulse • INR ₹',
-        stock: `${state.sarees.length} Saree(s) in Catalog`,
-        add: 'Quick Stock Intake',
-        clearance: 'Slow Movers & Broken Sets',
-        vendors: 'Wholesaler Scorecard',
-      };
-      if (sub) {
-        const prefix = isConnected() ? `${authUser.name} • ` : '';
-        sub.textContent = prefix + (labels[state.tab] || 'Chennai Saree Hub');
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
       }
     }
 
@@ -1125,160 +1169,139 @@
       updateNavUI();
       updateSyncPill();
       const root = document.getElementById('screen-root');
-      if (state.tab === 'home') root.innerHTML = renderHomeScreen();
-      else if (state.tab === 'stock') root.innerHTML = renderStockScreen();
-      else if (state.tab === 'add') {
+      if (!root) return;
+      if (state.tab === 'home') {
+        root.innerHTML = renderHomeScreen();
+      } else if (state.tab === 'stock') {
+        root.innerHTML = renderStockScreen();
+      } else if (state.tab === 'add') {
         root.innerHTML = renderAddScreen();
         bindAddListeners();
-      } else if (state.tab === 'clearance') root.innerHTML = renderClearanceScreen();
-      else if (state.tab === 'vendors') root.innerHTML = renderVendorsScreen();
+      } else if (state.tab === 'clearance') {
+        root.innerHTML = renderClearanceScreen();
+      } else if (state.tab === 'vendors') {
+        root.innerHTML = renderVendorsScreen();
+      }
     }
 
     /* ==================== SCREEN 1: HOME (DASHBOARD) ==================== */
     function renderHomeScreen() {
       const showProfit = canSeeProfit();
-      const totalCapital = state.lots.reduce((s, l) => s + (Number(l.totalInvestment) || 0), 0);
-      const totalRevenue = state.sales.reduce((s, x) => s + (Number(x.soldPrice) || 0), 0);
-      const totalProfit = state.sales.reduce((s, sale) => {
-        const sar = state.sarees.find((x) => x.id === sale.sareeId);
-        return s + ((Number(sale.soldPrice) || 0) - (sar ? Number(sar.landedCost) || 0 : 0) - (Number(sale.shipping) || 0) - (Number(sale.fee) || 0));
-      }, 0);
-      const netMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
-
-      const activeSarees = state.sarees.filter((s) => s.status === 'In Stock' || s.status === '24h Hold');
-      const activeCost = activeSarees.reduce((sum, s) => sum + (Number(s.landedCost) || 0), 0);
+      const totalCapital = state.lots.reduce((sum, l) => sum + (Number(l.totalInvestment) || 0), 0);
+      const totalRev = state.sales.reduce((sum, s) => sum + (Number(s.soldPrice) || 0), 0);
+      let totalProf = 0;
+      state.sales.forEach((sale) => {
+        const s = state.sarees.find((x) => x.id === sale.sareeId);
+        totalProf +=
+          (Number(sale.soldPrice) || 0) -
+          (s ? Number(s.landedCost) || 0 : 0) -
+          (Number(sale.shipping) || 0) -
+          (Number(sale.fee) || 0);
+      });
+      const overallMargin = totalRev > 0 ? (totalProf / totalRev) * 100 : 0;
       const inStock = state.sarees.filter((s) => s.status === 'In Stock').length;
-      const onHold = state.sarees.filter((s) => s.status === '24h Hold').length;
-      const slowCount = state.sarees.filter((s) => s.status === 'In Stock' && daysSince(s.purchaseDate) >= 30).length;
+      const holds = state.sarees.filter((s) => s.status === '24h Hold').length;
+      const slow = state.sarees.filter((s) => s.status === 'In Stock' && daysSince(s.purchaseDate) >= 30).length;
+
+      // Breakdown rows based on segmented control
+      const bMap = {};
+      state.sales.forEach((sale) => {
+        const s = state.sarees.find((x) => x.id === sale.sareeId);
+        const rev = Number(sale.soldPrice) || 0;
+        const prof =
+          rev -
+          (s ? Number(s.landedCost) || 0 : 0) -
+          (Number(sale.shipping) || 0) -
+          (Number(sale.fee) || 0);
+        const key =
+          state.homeBreakdownTab === 'hub'
+            ? (s && s.hub) || 'Direct'
+            : state.homeBreakdownTab === 'channel'
+            ? sale.channel || 'WhatsApp'
+            : (s && s.category) || 'Uncategorized';
+        if (!bMap[key]) bMap[key] = { label: key, count: 0, rev: 0, prof: 0 };
+        bMap[key].count++;
+        bMap[key].rev += rev;
+        bMap[key].prof += prof;
+      });
+      const breakdownRows = Object.values(bMap)
+        .map((r) => ({ ...r, sub: `${r.count} order(s)` }))
+        .sort((a, b) => b.rev - a.rev);
 
       const isEmpty = state.lots.length === 0 && state.sarees.length === 0;
 
-      // Breakdown data
-      const breakdownRows = [];
-      if (state.homeBreakdownTab === 'category') {
-        CATEGORIES.forEach((c) => {
-          let rev = 0, prof = 0, cnt = 0;
-          state.sales.forEach((sale) => {
-            const sar = state.sarees.find((x) => x.id === sale.sareeId);
-            if (sar && sar.category === c) {
-              cnt++;
-              rev += Number(sale.soldPrice) || 0;
-              prof += getSareeNetProfit(sar);
-            }
-          });
-          breakdownRows.push({ label: c, sub: `${cnt} sold`, rev, prof });
-        });
-      } else if (state.homeBreakdownTab === 'hub') {
-        const map = {};
-        state.sales.forEach((sale) => {
-          const sar = state.sarees.find((x) => x.id === sale.sareeId);
-          const hub = (sar && sar.hub) || 'Direct';
-          if (!map[hub]) map[hub] = { cnt: 0, rev: 0, prof: 0 };
-          map[hub].cnt++;
-          map[hub].rev += Number(sale.soldPrice) || 0;
-          map[hub].prof += sar ? getSareeNetProfit(sar) : 0;
-        });
-        Object.keys(map).forEach((h) => breakdownRows.push({ label: h, sub: `${map[h].cnt} sold`, rev: map[h].rev, prof: map[h].prof }));
-      } else {
-        CHANNELS.forEach((ch) => {
-          let rev = 0, prof = 0, cnt = 0;
-          state.sales.forEach((sale) => {
-            if (sale.channel === ch) {
-              const sar = state.sarees.find((x) => x.id === sale.sareeId);
-              cnt++;
-              rev += Number(sale.soldPrice) || 0;
-              prof += sar ? getSareeNetProfit(sar) : 0;
-            }
-          });
-          breakdownRows.push({ label: ch, sub: `${cnt} orders`, rev, prof });
-        });
-      }
-
       return `
         <div class="space-y-4">
-          <!-- Hero Profit / Revenue Card -->
-          <div class="rounded-3xl bg-gradient-to-br from-maroon via-maroon to-maroon-dark text-white p-5 shadow-md space-y-4">
-            <div class="flex items-start justify-between">
-              <div>
-                <p class="text-[11px] uppercase tracking-wider text-rose-100/80 font-semibold">${showProfit ? 'Total Net Profit' : 'Total Sales Revenue'}</p>
-                <p class="text-3xl font-extrabold mt-1 tracking-tight">${showProfit ? formatINR(totalProfit) : formatINR(totalRevenue)}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-gold/25 border border-gold/40 text-gold-light text-xs font-bold">
-                ${showProfit ? `${formatPct(netMargin)} Margin` : `${state.sales.length} Sold`}
-              </span>
-            </div>
-            <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
-              <div>
-                <p class="text-[10px] uppercase tracking-wider text-rose-100/75">${showProfit ? 'Sales Revenue' : 'In Stock Pieces'}</p>
-                <p class="text-base font-bold mt-0.5">${showProfit ? formatINR(totalRevenue) : `${inStock} Ready`}</p>
-              </div>
-              <div>
-                <p class="text-[10px] uppercase tracking-wider text-rose-100/75">${showProfit ? 'Active Stock Cost' : '24h Holds'}</p>
-                <p class="text-base font-bold mt-0.5">${showProfit ? formatINR(activeCost) : `${onHold} Held`}</p>
-              </div>
-            </div>
-          </div>
-
           ${
             isEmpty
-              ? `<div class="m-card rounded-2xl p-4 space-y-3">
-                   <div>
-                     <h2 class="text-sm font-bold m-text">Ready for your first saree!</h2>
-                     <p class="text-xs m-sub mt-0.5">Tap <strong>+ Add</strong> below to log stock, or load sample Chennai sarees to explore the mobile UI right now.</p>
+              ? `<section class="m-card rounded-3xl p-5 text-center space-y-3">
+                   <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold-light text-gold-dark">Ready to Launch</span>
+                   <h2 class="text-base font-extrabold m-text">Welcome, ${esc(authUser.name)}</h2>
+                   <p class="text-xs m-muted leading-relaxed">Log your first wholesale lot or saree below, or load demo data to test every screen.</p>
+                   <div class="grid grid-cols-2 gap-2 pt-1">
+                     <button type="button" onclick="switchTab('add')" class="py-2.5 rounded-xl bg-maroon text-white text-xs font-bold">+ Add First Saree</button>
+                     <button type="button" onclick="loadSampleUI()" class="py-2.5 rounded-xl m-elevated m-text text-xs font-bold">Load Sample UI</button>
                    </div>
-                   <div class="flex gap-2">
-                     <button type="button" onclick="switchTab('add')" class="flex-1 py-2.5 rounded-xl bg-maroon text-white text-xs font-bold active:scale-95 transition">+ Add Saree</button>
-                     ${!isConnected() ? `<button type="button" onclick="loadSampleDataForUI()" class="flex-1 py-2.5 rounded-xl bg-gold-light text-gold-dark text-xs font-bold active:scale-95 transition">Load Sample UI</button>` : ''}
-                   </div>
-                 </div>`
+                 </section>`
               : ''
           }
 
-          <!-- Horizontal Quick Stat Pills -->
-          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
-            <div class="m-card rounded-2xl px-3.5 py-2.5 min-w-[106px] shrink-0">
-              <p class="text-[10px] font-semibold uppercase m-muted">In Stock</p>
-              <p class="text-lg font-extrabold text-maroon mt-0.5">${inStock}</p>
+          <!-- Hero KPI Cards -->
+          <section class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-maroon text-white p-3.5 shadow-sm">
+              <p class="text-[10px] uppercase tracking-wider opacity-80 font-semibold">Sales Revenue</p>
+              <p class="text-xl font-extrabold mt-1">${formatINR(totalRev)}</p>
+              <p class="text-[10px] opacity-75 mt-0.5">${state.sales.length} order(s)</p>
             </div>
-            <div class="m-card rounded-2xl px-3.5 py-2.5 min-w-[106px] shrink-0">
-              <p class="text-[10px] font-semibold uppercase m-muted">24h Hold</p>
-              <p class="text-lg font-extrabold text-amber-700 mt-0.5">${onHold}</p>
+            <div class="m-card rounded-2xl p-3.5">
+              <p class="text-[10px] uppercase tracking-wider m-muted font-semibold">Net Profit</p>
+              <p class="text-xl font-extrabold mt-1 ${totalProf >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(totalProf)}</p>
+              <p class="text-[10px] m-muted mt-0.5">${formatPct(overallMargin)} margin</p>
             </div>
-            <div class="m-card rounded-2xl px-3.5 py-2.5 min-w-[106px] shrink-0">
-              <p class="text-[10px] font-semibold uppercase m-muted">Slow (30d+)</p>
-              <p class="text-lg font-extrabold ${slowCount > 0 ? 'text-rose-700' : 'm-text'} mt-0.5">${slowCount}</p>
-            </div>
-            ${
-              showProfit
-                ? `<div class="m-card rounded-2xl px-3.5 py-2.5 min-w-[126px] shrink-0">
-                     <p class="text-[10px] font-semibold uppercase m-muted">Lot Capital</p>
-                     <p class="text-lg font-extrabold m-text mt-0.5">${formatINR(totalCapital)}</p>
-                   </div>`
-                : ''
-            }
-          </div>
+          </section>
 
+          <section class="grid grid-cols-4 gap-2">
+            <div class="m-card rounded-2xl p-2.5 text-center">
+              <p class="text-[9px] uppercase font-bold m-muted">Invested</p>
+              <p class="text-xs font-extrabold m-text mt-0.5 truncate">${formatINR(totalCapital)}</p>
+            </div>
+            <div class="m-card rounded-2xl p-2.5 text-center">
+              <p class="text-[9px] uppercase font-bold m-muted">In Stock</p>
+              <p class="text-sm font-extrabold text-maroon mt-0.5">${inStock}</p>
+            </div>
+            <div class="m-card rounded-2xl p-2.5 text-center">
+              <p class="text-[9px] uppercase font-bold m-muted">24h Hold</p>
+              <p class="text-sm font-extrabold text-amber-700 mt-0.5">${holds}</p>
+            </div>
+            <div class="m-card rounded-2xl p-2.5 text-center">
+              <p class="text-[9px] uppercase font-bold m-muted">30d+ Old</p>
+              <p class="text-sm font-extrabold ${slow > 0 ? 'text-rose-700' : 'm-text'} mt-0.5">${slow}</p>
+            </div>
+          </section>
+
+          <!-- Lot Breakeven Cards with Delete Lot -->
           ${
             showProfit
-              ? `<!-- Lot Breakeven Progress (All Co-Owners) -->
-                 <section class="space-y-2.5">
-                   <div class="flex items-center justify-between px-0.5">
+              ? `<section class="m-card rounded-2xl p-4 space-y-3">
+                   <div class="flex items-center justify-between">
                      <h2 class="text-xs font-bold uppercase tracking-wider m-muted">Lot Breakeven</h2>
-                     <button type="button" onclick="state.addMode='lot'; switchTab('add')" class="text-xs font-bold text-maroon">+ Log Lot</button>
+                     <button type="button" onclick="state.addMode='lot'; switchTab('add')" class="text-[11px] font-bold text-maroon">+ Log Lot</button>
                    </div>
                    ${
                      state.lots.length === 0
-                       ? `<div class="m-card rounded-2xl p-4 text-center text-xs m-muted">No wholesale lots logged yet.</div>`
+                       ? `<p class="text-xs m-muted text-center py-3">No wholesale lots logged yet.</p>`
                        : state.lots
                            .map((lot) => {
-                             const ids = new Set(state.sarees.filter((s) => s.lotId === lot.id).map((s) => s.id));
-                             const rec = state.sales.filter((x) => ids.has(x.sareeId)).reduce((sum, x) => sum + (Number(x.soldPrice) || 0), 0);
+                             const lotIds = new Set(state.sarees.filter((s) => s.lotId === lot.id).map((s) => s.id));
+                             const rec = state.sales
+                               .filter((sale) => lotIds.has(sale.sareeId))
+                               .reduce((sum, sale) => sum + (Number(sale.soldPrice) || 0), 0);
                              const inv = Number(lot.totalInvestment) || 0;
                              const pct = inv > 0 ? Math.min(100, (rec / inv) * 100) : 0;
                              const profitZone = inv > 0 && rec >= inv;
                              return `
-                               <div class="m-card rounded-2xl p-3.5 space-y-2">
-                                 <div class="flex items-center justify-between gap-2">
+                               <div class="m-elevated rounded-2xl p-3 space-y-2">
+                                 <div class="flex items-start justify-between gap-2">
                                    <div class="min-w-0">
                                      <div class="flex items-center gap-1.5">
                                        <span class="text-xs font-mono font-bold text-maroon">${esc(lot.id)}</span>
@@ -1286,11 +1309,16 @@
                                      </div>
                                      <p class="text-[11px] m-muted">${esc(lot.hub)} • ${lot.qty} pcs</p>
                                    </div>
-                                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${profitZone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                                     ${profitZone ? 'Profit Zone' : `${pct.toFixed(0)}%`}
-                                   </span>
+                                   <div class="flex items-center gap-1.5 shrink-0">
+                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${profitZone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                       ${profitZone ? 'Profit Zone' : `${pct.toFixed(0)}%`}
+                                     </span>
+                                     <button type="button" data-lot-id="${esc(lot.id)}" onclick="deleteLotConfirm(this.dataset.lotId)" aria-label="Delete Lot" title="Delete Lot" class="w-7 h-7 rounded-lg m-card flex items-center justify-center m-muted hover:text-rose-700 hover:bg-rose-50 active:scale-95 transition">
+                                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                                     </button>
+                                   </div>
                                  </div>
-                                 <div class="w-full h-2 rounded-full m-elevated overflow-hidden">
+                                 <div class="w-full h-2 rounded-full bg-stone-200/60 overflow-hidden">
                                    <div class="h-full rounded-full ${profitZone ? 'bg-emerald-500' : 'bg-maroon'}" style="width:${pct.toFixed(1)}%"></div>
                                  </div>
                                  <div class="flex items-center justify-between text-[11px] m-sub">
@@ -1446,7 +1474,7 @@
                           : 'bg-stone-600 text-white';
 
                       return `
-                        <div onclick="openSareeSheet('${s.id}')" class="m-card rounded-2xl overflow-hidden shadow-xs active:scale-[0.98] transition cursor-pointer flex flex-col">
+                        <div data-id="${esc(s.id)}" onclick="openSareeSheet(this.dataset.id)" class="m-card rounded-2xl overflow-hidden shadow-xs active:scale-[0.98] transition cursor-pointer flex flex-col">
                           <div class="relative h-36">
                             ${
                               photo
@@ -1457,12 +1485,15 @@
                                    </div>`
                             }
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold ${stBadge}">${esc(s.status)}</span>
+                            <button type="button" data-id="${esc(s.id)}" onclick="event.stopPropagation(); deleteSareeConfirm(this.dataset.id)" aria-label="Delete Saree" title="Delete Saree" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 hover:bg-rose-600 text-white flex items-center justify-center active:scale-90 transition">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                            </button>
                             <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/65 text-white text-[9px] font-mono font-semibold">${esc(s.sku)}</span>
                           </div>
                           <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
                             <div>
-                              <h3 class="text-xs font-bold m-text leading-snug line-clamp-1">${esc(s.name)}</h3>
-                              <p class="text-[10px] m-muted truncate">${esc(s.hub || 'Direct')} • ${esc(s.blouse)}</p>
+                              <h3 class="text-xs font-bold m-text truncate">${esc(s.name)}</h3>
+                              <p class="text-[10px] m-muted truncate">${esc(s.hub || 'Direct')}${showProfit ? ` • Cost ${formatINR(landed)}` : ''}</p>
                             </div>
                             <div class="flex items-center justify-between pt-1 border-t border-stone-200/30">
                               <span class="text-sm font-extrabold text-maroon">${formatINR(price)}</span>
@@ -1482,7 +1513,7 @@
                       const landed = Number(s.landedCost) || 0;
                       const margin = price > 0 ? ((price - landed) / price) * 100 : 0;
                       return `
-                        <div onclick="openSareeSheet('${s.id}')" class="m-card rounded-2xl p-2.5 flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
+                        <div data-id="${esc(s.id)}" onclick="openSareeSheet(this.dataset.id)" class="m-card rounded-2xl p-2.5 flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
                           <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0">
                             ${
                               photo
@@ -1501,6 +1532,9 @@
                               <span class="text-xs font-extrabold text-maroon">${formatINR(price)}${showProfit ? ` <span class="text-[10px] font-semibold text-emerald-700">(${margin.toFixed(0)}%)</span>` : ''}</span>
                             </div>
                           </div>
+                          <button type="button" data-id="${esc(s.id)}" onclick="event.stopPropagation(); deleteSareeConfirm(this.dataset.id)" aria-label="Delete Saree" title="Delete Saree" class="w-8 h-8 rounded-xl m-elevated flex items-center justify-center m-muted hover:text-rose-700 hover:bg-rose-50 shrink-0 active:scale-95 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                          </button>
                         </div>
                       `;
                     })
@@ -1588,20 +1622,20 @@
                 : `<div class="w-full py-2.5 rounded-2xl bg-maroon-soft text-maroon text-xs font-bold text-center">${showProfit ? `Sold — Net Profit: ${formatINR(getSareeNetProfit(s))}` : 'Sold — Order Logged'}</div>`
             }
             <div class="grid ${!isSold || allowDelete ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-              <button type="button" onclick="copyWhatsApp('${s.id}')" class="py-2.5 rounded-xl m-elevated m-text text-xs font-bold active:scale-95 transition">Copy WhatsApp</button>
+              <button type="button" data-id="${esc(s.id)}" onclick="copyWhatsApp(this.dataset.id)" class="py-2.5 rounded-xl m-elevated m-text text-xs font-bold active:scale-95 transition">Copy WhatsApp</button>
               ${
                 !isSold
-                  ? `<button type="button" onclick="toggleHold('${s.id}')" class="py-2.5 rounded-xl m-elevated text-xs font-bold active:scale-95 transition ${s.status === '24h Hold' ? 'text-amber-700' : 'm-text'}">${s.status === '24h Hold' ? 'Release 24h Hold' : 'Place 24h Hold'}</button>`
+                  ? `<button type="button" data-id="${esc(s.id)}" onclick="toggleHold(this.dataset.id)" class="py-2.5 rounded-xl m-elevated text-xs font-bold active:scale-95 transition ${s.status === '24h Hold' ? 'text-amber-700' : 'm-text'}">${s.status === '24h Hold' ? 'Release 24h Hold' : 'Place 24h Hold'}</button>`
                   : allowDelete
-                  ? `<button type="button" onclick="deleteSareeConfirm('${s.id}')" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold active:scale-95 transition">Delete Saree</button>`
+                  ? `<button type="button" data-id="${esc(s.id)}" onclick="deleteSareeConfirm(this.dataset.id)" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold active:scale-95 transition">Delete Saree</button>`
                   : ''
               }
             </div>
             ${
               !isSold
                 ? `<div class="grid ${allowDelete ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                     <button type="button" onclick="toggleDamaged('${s.id}')" class="py-2.5 rounded-xl m-elevated m-sub text-xs font-semibold active:scale-95 transition">${s.status === 'Damaged' ? 'Restore Stock' : 'Mark Damaged'}</button>
-                     ${allowDelete ? `<button type="button" onclick="deleteSareeConfirm('${s.id}')" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold active:scale-95 transition">Delete Saree</button>` : ''}
+                     <button type="button" data-id="${esc(s.id)}" onclick="toggleDamaged(this.dataset.id)" class="py-2.5 rounded-xl m-elevated m-sub text-xs font-semibold active:scale-95 transition">${s.status === 'Damaged' ? 'Restore Stock' : 'Mark Damaged'}</button>
+                     ${allowDelete ? `<button type="button" data-id="${esc(s.id)}" onclick="deleteSareeConfirm(this.dataset.id)" class="py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold active:scale-95 transition">Delete Saree</button>` : ''}
                    </div>`
                 : ''
             }
@@ -1660,7 +1694,7 @@
           <p class="text-xs m-sub">This permanently removes <strong>${esc(s.name)}</strong> and any linked sale record.</p>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button type="button" onclick="closeBottomSheet()" class="py-3 rounded-xl m-elevated m-text text-xs font-bold">Cancel</button>
-            <button type="button" onclick="executeDeleteSaree('${s.id}')" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Delete</button>
+            <button type="button" data-id="${esc(s.id)}" onclick="executeDeleteSaree(this.dataset.id)" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Delete</button>
           </div>
         </div>
       `);
@@ -1676,6 +1710,41 @@
       closeBottomSheet();
       render();
       showToast('Saree deleted.');
+    }
+
+    function deleteLotConfirm(lotId) {
+      const lot = state.lots.find((l) => l.id === lotId);
+      if (!lot) return;
+      const linkedCount = state.sarees.filter((s) => (s.lotId || '').toLowerCase() === lotId.toLowerCase()).length;
+      const desc =
+        linkedCount > 0
+          ? `This deletes <strong>${esc(lot.id)}</strong> (${esc(lot.wholesaler)}) and unlinks ${linkedCount} saree(s) to Direct Entry so your saree records stay intact.`
+          : `This permanently deletes <strong>${esc(lot.id)}</strong> (${esc(lot.wholesaler)}) and updates your Dashboard and Wholesaler Scorecard.`;
+      openBottomSheet(`
+        <div class="space-y-4">
+          <h3 class="text-base font-extrabold m-text">Delete Lot ${esc(lot.id)}?</h3>
+          <p class="text-xs m-sub">${desc}</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="closeBottomSheet()" class="py-3 rounded-xl m-elevated m-text text-xs font-bold">Cancel</button>
+            <button type="button" data-lot-id="${esc(lot.id)}" onclick="executeDeleteLot(this.dataset.lotId)" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Delete</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeDeleteLot(lotId) {
+      const target = String(lotId || '').toLowerCase();
+      state.lots = state.lots.filter((l) => l.id.toLowerCase() !== target);
+      state.sarees.forEach((s) => {
+        if ((s.lotId || '').toLowerCase() === target) {
+          s.lotId = '';
+        }
+      });
+      saveState();
+      syncActionToSheet('deleteLot', { lotId });
+      closeBottomSheet();
+      render();
+      showToast(`Lot ${lotId} deleted.`);
     }
 
     /* ==================== RECORD SALE BOTTOM SHEET ==================== */
@@ -2041,7 +2110,32 @@
                   <button type="submit" class="w-full py-3.5 rounded-2xl bg-maroon text-white text-sm font-bold shadow-md active:scale-[0.98] transition">
                     Save Wholesale Lot
                   </button>
-                </form>`
+                </form>
+
+                <!-- Logged Wholesale Lots List with Delete -->
+                <div class="space-y-2.5 mt-4">
+                  <h3 class="text-xs font-bold uppercase tracking-wider m-muted px-0.5">Logged Wholesale Lots (${state.lots.length})</h3>
+                  ${
+                    state.lots.length === 0
+                      ? `<div class="m-card rounded-2xl p-4 text-center text-xs m-muted">No wholesale lots logged yet.</div>`
+                      : state.lots
+                          .map(
+                            (l) => `
+                            <div class="m-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                              <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                  <span class="text-xs font-mono font-bold text-maroon">${esc(l.id)}</span>
+                                  <span class="text-xs font-bold m-text truncate">${esc(l.wholesaler)}</span>
+                                </div>
+                                <p class="text-[11px] m-muted mt-0.5">${esc(l.hub)} • ${l.qty} pcs • ${formatINR(l.totalInvestment)}</p>
+                              </div>
+                              <button type="button" data-lot-id="${esc(l.id)}" onclick="deleteLotConfirm(this.dataset.lotId)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-[11px] font-bold shrink-0 active:scale-95 transition">Delete</button>
+                            </div>
+                          `
+                          )
+                          .join('')
+                  }
+                </div>`
           }
         </div>
       `;
