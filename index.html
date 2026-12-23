@@ -1,0 +1,3227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VastraDesk — Chennai Saree Reseller Hub</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            maroon: {
+              DEFAULT: '#6D1B32',
+              dark: '#521325',
+              light: '#8C2744',
+              soft: '#F7EBEF',
+            },
+            gold: {
+              DEFAULT: '#C59B27',
+              light: '#FBF5E6',
+              dark: '#9E7B1C',
+            },
+            ivory: '#FAF7F5',
+            sand: '#E8DFDA',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #FAF7F5;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F5F0EC;
+      --bg-nav: rgba(250, 247, 245, 0.95);
+      --text-primary: #1F1A1C;
+      --text-secondary: #57494E;
+      --text-muted: #78716C;
+      --border-subtle: #E8DFDA;
+      --accent-maroon: #6D1B32;
+      --accent-maroon-soft: #F7EBEF;
+      --accent-gold: #9E7B1C;
+      --accent-gold-soft: #FBF5E6;
+      --scroll-thumb: #D6C8C1;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #111317;
+      --bg-card: #1A1D23;
+      --bg-elevated: #22262E;
+      --bg-nav: rgba(17, 19, 23, 0.94);
+      --text-primary: #E6E8EC;
+      --text-secondary: #9AA3B2;
+      --text-muted: #7D8798;
+      --border-subtle: #2D333D;
+      --accent-maroon: #E06C88;
+      --accent-maroon-soft: rgba(224, 108, 136, 0.14);
+      --accent-gold: #E0B84C;
+      --accent-gold-soft: rgba(224, 184, 76, 0.14);
+      --scroll-thumb: #353C49;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-page);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 9999px;
+    }
+    .tab-active {
+      background-color: #6D1B32;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(109, 27, 50, 0.22);
+    }
+    .tab-inactive {
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .tab-inactive:hover {
+      background-color: var(--accent-maroon-soft);
+      color: var(--accent-maroon);
+    }
+
+    /* Eye-friendly Dark Mode surface & utility overrides */
+    [data-theme="dark"] header {
+      background-color: #181B22;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    [data-theme="dark"] nav {
+      background-color: var(--bg-nav);
+      border-color: var(--border-subtle);
+    }
+    [data-theme="dark"] .tab-active {
+      background-color: #9B2C4B;
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .bg-white {
+      background-color: var(--bg-card) !important;
+    }
+    [data-theme="dark"] .bg-ivory,
+    [data-theme="dark"] .bg-ivory\/40,
+    [data-theme="dark"] .bg-ivory\/30,
+    [data-theme="dark"] .bg-ivory\/50,
+    [data-theme="dark"] .bg-ivory\/60,
+    [data-theme="dark"] .bg-ivory\/70 {
+      background-color: var(--bg-elevated) !important;
+    }
+    [data-theme="dark"] .border-sand,
+    [data-theme="dark"] .border-sand\/70,
+    [data-theme="dark"] .border-sand\/50,
+    [data-theme="dark"] .divide-sand\/60 > :not([hidden]) ~ :not([hidden]),
+    [data-theme="dark"] .divide-sand\/70 > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-subtle) !important;
+    }
+    [data-theme="dark"] .bg-sand\/70 {
+      background-color: #2A303B !important;
+    }
+    [data-theme="dark"] .text-stone-900,
+    [data-theme="dark"] .text-stone-800 {
+      color: var(--text-primary) !important;
+    }
+    [data-theme="dark"] .text-stone-700,
+    [data-theme="dark"] .text-stone-600 {
+      color: var(--text-secondary) !important;
+    }
+    [data-theme="dark"] .text-stone-500,
+    [data-theme="dark"] .text-stone-400 {
+      color: var(--text-muted) !important;
+    }
+    [data-theme="dark"] .text-maroon {
+      color: var(--accent-maroon) !important;
+    }
+    [data-theme="dark"] .bg-maroon-soft,
+    [data-theme="dark"] .bg-maroon-soft\/60 {
+      background-color: var(--accent-maroon-soft) !important;
+    }
+    [data-theme="dark"] .bg-gold-light {
+      background-color: var(--accent-gold-soft) !important;
+    }
+    [data-theme="dark"] .text-gold-dark {
+      color: var(--accent-gold) !important;
+    }
+    [data-theme="dark"] .text-emerald-700,
+    [data-theme="dark"] .text-emerald-800 {
+      color: #34D399 !important;
+    }
+    [data-theme="dark"] .bg-emerald-100,
+    [data-theme="dark"] .bg-emerald-50\/70 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    [data-theme="dark"] .border-emerald-300 {
+      border-color: rgba(52, 211, 153, 0.35) !important;
+    }
+    [data-theme="dark"] .text-amber-700,
+    [data-theme="dark"] .text-amber-800,
+    [data-theme="dark"] .text-amber-900 {
+      color: #FBBF24 !important;
+    }
+    [data-theme="dark"] .bg-amber-100,
+    [data-theme="dark"] .bg-amber-50\/70 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+    }
+    [data-theme="dark"] .border-amber-300 {
+      border-color: rgba(251, 191, 36, 0.35) !important;
+    }
+    [data-theme="dark"] .text-rose-700,
+    [data-theme="dark"] .text-rose-800 {
+      color: #FB7185 !important;
+    }
+    [data-theme="dark"] .bg-rose-100,
+    [data-theme="dark"] .bg-rose-50\/70 {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+    }
+    [data-theme="dark"] .border-rose-300 {
+      border-color: rgba(251, 113, 133, 0.35) !important;
+    }
+    [data-theme="dark"] .bg-stone-200 {
+      background-color: #2D333D !important;
+      color: var(--text-secondary) !important;
+    }
+    [data-theme="dark"] input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background-color: var(--bg-elevated) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-subtle) !important;
+      color-scheme: dark;
+    }
+    [data-theme="dark"] input::placeholder {
+      color: var(--text-muted);
+    }
+    [data-theme="dark"] .hover\:bg-ivory:hover,
+    [data-theme="dark"] .hover\:bg-ivory\/50:hover {
+      background-color: #262B35 !important;
+    }
+    [data-theme="dark"] .hover\:bg-rose-50:hover {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+    }
+    [data-theme="dark"] .hover\:bg-amber-50:hover {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    [data-theme="dark"] .hover\:bg-emerald-50:hover {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    .toast-enter {
+      animation: toastSlide 0.25s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-maroon text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold/20 border border-gold/50 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">VastraDesk</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/25 text-gold-light border border-gold/40">INR ₹</span>
+          </div>
+          <p class="text-xs text-rose-100/80">Chennai Saree Reseller Hub</p>
+        </div>
+      </div>
+
+      <!-- Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="sheets-sync-btn" onclick="openSheetsModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition flex items-center gap-1.5">
+          <span id="sheets-status-dot" class="w-2 h-2 rounded-full bg-stone-300"></span>
+          <span id="sheets-status-label">Sheets Sync</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition flex items-center gap-1.5" aria-label="Toggle Dark Mode">
+          <svg id="theme-icon-moon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg id="theme-icon-sun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span id="theme-toggle-label">Dark Mode</span>
+        </button>
+
+        <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          Export Backup
+        </button>
+
+        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+          Import Backup
+          <input type="file" id="import-json-input" accept="application/json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+
+        <button type="button" onclick="openClearModal()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-300/25 text-rose-100 text-xs font-medium transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+          Clear All Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION TABS ==================== -->
+  <nav class="bg-ivory/95 backdrop-blur border-b border-sand sticky top-[68px] sm:top-[64px] z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" id="nav-tabs">
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        Dashboard
+      </button>
+      <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        Inventory
+      </button>
+      <button type="button" data-tab="add" onclick="switchTab('add')" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        Add Stock &amp; Calculator
+      </button>
+      <button type="button" data-tab="wholesalers" onclick="switchTab('wholesalers')" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        Wholesalers
+      </button>
+      <button type="button" data-tab="clearance" onclick="switchTab('clearance')" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+        <span>Clearance Radar</span>
+        <span id="clearance-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-white font-bold">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- ==================== RECORD SALE MODAL ==================== -->
+  <div id="sale-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-sand w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-sand flex items-center justify-between bg-maroon-soft/60 rounded-t-2xl">
+        <div>
+          <h3 class="text-base font-bold text-maroon">Record Saree Sale</h3>
+          <p id="sale-modal-subtitle" class="text-xs text-stone-600 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeSaleModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-white hover:text-maroon transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="sale-form" onsubmit="handleRecordSale(event)" class="p-5 space-y-4">
+        <input type="hidden" id="sale-saree-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Order ID</label>
+            <input type="text" id="sale-order-id" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Sale Date</label>
+            <input type="date" id="sale-date" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Customer Name</label>
+            <input type="text" id="sale-customer" required placeholder="e.g., Priya Krishnan" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Sales Channel</label>
+            <select id="sale-channel" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Walk-in">Walk-in</option>
+              <option value="Apartment Pop-up">Apartment Pop-up</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Delivery Mode</label>
+            <select id="sale-delivery" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+              <option value="Porter/Rapido Same-Day">Porter/Rapido Same-Day</option>
+              <option value="TN Courier">TN Courier</option>
+              <option value="Self-Pickup">Self-Pickup</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Final Sold Price (₹)</label>
+            <input type="number" id="sale-price" min="0" step="1" required oninput="updateSaleLivePreview()" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Seller-Paid Shipping (₹)</label>
+            <input type="number" id="sale-shipping" min="0" step="1" value="0" oninput="updateSaleLivePreview()" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Payment / Platform Fee (₹)</label>
+            <input type="number" id="sale-fee" min="0" step="1" value="0" oninput="updateSaleLivePreview()" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+          </div>
+        </div>
+
+        <!-- Live Profit Summary -->
+        <div id="sale-live-preview" class="rounded-xl p-3.5 border border-sand bg-ivory/70 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-500">Net Profit Preview</p>
+            <p id="sale-preview-profit" class="text-lg font-extrabold text-emerald-700">₹0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-500">Net Margin</p>
+            <p id="sale-preview-margin" class="text-base font-bold text-stone-800">0.0%</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSaleModal()" class="px-4 py-2 rounded-xl border border-sand text-stone-600 hover:bg-ivory text-sm font-semibold transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-sm font-semibold shadow-sm transition">Confirm Sale</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAR ALL DATA MODAL ==================== -->
+  <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-sand w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Clear All VastraDesk Data?</h3>
+          <p class="text-xs text-stone-600 mt-1">This will permanently remove all wholesale lots, sarees, sales records, and custom hubs from this browser. Export a JSON backup first if you want to keep a copy.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeClearModal()" class="px-4 py-2 rounded-xl border border-sand text-stone-600 hover:bg-ivory text-sm font-semibold transition">Cancel</button>
+        <button type="button" onclick="confirmClearAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Yes, Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE ENTRY CONFIRMATION MODAL ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-sand w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+        </div>
+        <div>
+          <h3 id="delete-modal-title" class="text-base font-bold text-stone-900">Delete Entry?</h3>
+          <p id="delete-modal-desc" class="text-xs text-stone-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-sand text-stone-600 hover:bg-ivory text-sm font-semibold transition">Cancel</button>
+        <button type="button" onclick="confirmDeleteEntry()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE SHEETS SYNC & STORAGE MODAL ==================== -->
+  <div id="sheets-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-sand w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-sand flex items-center justify-between bg-maroon-soft/60 rounded-t-2xl">
+        <div>
+          <h3 class="text-base font-bold text-maroon">Google Sheets Sync &amp; Photo Storage</h3>
+          <p class="text-xs text-stone-600 mt-0.5">Text &amp; numbers sync to Google Sheets; photos stay fast &amp; local in IndexedDB.</p>
+        </div>
+        <button type="button" onclick="closeSheetsModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-white hover:text-maroon transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <form id="sheets-config-form" onsubmit="handleSaveSheetsConfig(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Google Apps Script Web App URL</label>
+            <input type="url" id="sheets-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-xs font-mono" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Sync PIN (Default in Code.gs: 1234)</label>
+              <input type="text" id="sheets-pin-input" placeholder="1234 (or blank if SYNC_PIN is '')" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-xs font-mono" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 pt-4 cursor-pointer">
+              <input type="checkbox" id="sheets-autosync-input" class="rounded accent-maroon w-4 h-4" />
+              Auto-sync on every change
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs font-semibold transition">Save Settings</button>
+            <button type="button" onclick="testSheetsConnection()" class="px-3.5 py-2 rounded-xl bg-gold-light hover:bg-gold/25 border border-gold/40 text-gold-dark text-xs font-semibold transition">Test Connection</button>
+            <button type="button" onclick="pullFromSheet()" class="px-3.5 py-2 rounded-xl bg-ivory hover:bg-maroon-soft hover:text-maroon border border-sand text-stone-700 text-xs font-semibold transition">Pull from Sheet</button>
+            <button type="button" onclick="pushAllToSheet()" class="px-3.5 py-2 rounded-xl bg-ivory hover:bg-maroon-soft hover:text-maroon border border-sand text-stone-700 text-xs font-semibold transition">Push All to Sheet</button>
+          </div>
+          <div id="sheets-diag-box" class="hidden rounded-xl p-3 text-xs border"></div>
+          <p id="sheets-last-sync-text" class="text-[11px] text-stone-500"></p>
+        </form>
+
+        <!-- IndexedDB Local Photo Storage Section -->
+        <div class="rounded-xl border border-sand bg-ivory/60 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-stone-900">Local Device Photo Storage (IndexedDB)</h4>
+              <p id="photo-storage-stats" class="text-[11px] text-stone-500 mt-0.5">0 saree photos cached locally.</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Not Synced to Sheet</span>
+          </div>
+          <p class="text-[11px] text-stone-600">Free up device space anytime by removing photos of already-sold sarees. All profit and sales records remain safely stored.</p>
+          <button type="button" id="btn-clear-sold-photos" onclick="clearSoldSareePhotos()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-700 border border-sand text-stone-700 text-xs font-semibold transition">
+            Clear Photos of Sold Sarees
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'vastradesk_chennai_v2';
+    const THEME_KEY = 'vastradesk_theme';
+    const SHEETS_CFG_KEY = 'vastradesk_sheets_cfg';
+    const PHOTO_DB_NAME = 'VastraDeskPhotosDB';
+    const PHOTO_STORE_NAME = 'photos';
+
+    // In-memory cache of saree photos loaded from IndexedDB (keeps UI renders synchronous)
+    let photoCache = {};
+    let sheetsConfig = {
+      scriptUrl: '',
+      pin: '',
+      autoSync: true,
+      lastSyncedAt: '',
+    };
+    let syncState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
+
+    /* -------------------- INDEXEDDB PHOTO STORAGE -------------------- */
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(PHOTO_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(PHOTO_STORE_NAME)) {
+            db.createObjectStore(PHOTO_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutPhoto(sareeId, dataUrl) {
+      if (!sareeId || !dataUrl) return;
+      photoCache[sareeId] = dataUrl;
+      try {
+        const db = await openPhotoDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).put(dataUrl, sareeId);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB save photo failed:', err);
+      }
+    }
+
+    async function idbDeletePhoto(sareeId) {
+      delete photoCache[sareeId];
+      try {
+        const db = await openPhotoDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).delete(sareeId);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB delete photo failed:', err);
+      }
+    }
+
+    async function idbClearPhotos() {
+      photoCache = {};
+      try {
+        const db = await openPhotoDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+          tx.objectStore(PHOTO_STORE_NAME).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB clear failed:', err);
+      }
+    }
+
+    async function initPhotoCache() {
+      try {
+        const db = await openPhotoDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(PHOTO_STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              photoCache[cursor.key] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB load failed:', err);
+      }
+
+      // Migrate any legacy photos still sitting in localStorage into IndexedDB
+      let migrated = false;
+      for (const s of state.sarees) {
+        if (s.photo) {
+          await idbPutPhoto(s.id, s.photo);
+          s.hasPhoto = true;
+          s.photo = '';
+          migrated = true;
+        }
+      }
+      if (migrated) saveState();
+    }
+
+    async function clearSoldSareePhotos() {
+      const soldWithPhotos = state.sarees.filter((s) => s.status === 'Sold' && photoCache[s.id]);
+      if (soldWithPhotos.length === 0) {
+        showToast('No sold saree photos found to clear.');
+        return;
+      }
+      for (const s of soldWithPhotos) {
+        await idbDeletePhoto(s.id);
+        s.hasPhoto = false;
+      }
+      saveState();
+      updatePhotoStorageStatsUI();
+      renderApp();
+      showToast(`Cleared ${soldWithPhotos.length} sold saree photo(s) from device storage.`);
+    }
+
+    /* -------------------- GOOGLE SHEETS TEXT-ONLY SYNC -------------------- */
+    function loadSheetsConfig() {
+      try {
+        const raw = localStorage.getItem(SHEETS_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          sheetsConfig = {
+            scriptUrl: parsed.scriptUrl || '',
+            pin: parsed.pin || '',
+            autoSync: parsed.autoSync !== false,
+            lastSyncedAt: parsed.lastSyncedAt || '',
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveSheetsConfig() {
+      try {
+        localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify(sheetsConfig));
+      } catch (e) {}
+    }
+
+    function updateSyncStatusUI() {
+      const dot = document.getElementById('sheets-status-dot');
+      const label = document.getElementById('sheets-status-label');
+      if (!dot || !label) return;
+
+      if (!sheetsConfig.scriptUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-300';
+        label.textContent = 'Sheets Sync';
+        return;
+      }
+      if (syncState === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Syncing…';
+      } else if (syncState === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'Sync Error';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Sheets Live';
+      }
+    }
+
+    function updatePhotoStorageStatsUI() {
+      const statsEl = document.getElementById('photo-storage-stats');
+      const btnEl = document.getElementById('btn-clear-sold-photos');
+      if (!statsEl || !btnEl) return;
+      const totalPhotos = Object.keys(photoCache).length;
+      const soldPhotos = state.sarees.filter((s) => s.status === 'Sold' && photoCache[s.id]).length;
+      statsEl.textContent = `${totalPhotos} photo(s) stored in IndexedDB (${soldPhotos} from sold sarees).`;
+      btnEl.textContent = soldPhotos > 0 ? `Clear ${soldPhotos} Sold Saree Photo(s)` : 'Clear Photos of Sold Sarees';
+    }
+
+    function openSheetsModal() {
+      document.getElementById('sheets-url-input').value = sheetsConfig.scriptUrl || '';
+      document.getElementById('sheets-pin-input').value = sheetsConfig.pin || '';
+      document.getElementById('sheets-autosync-input').checked = sheetsConfig.autoSync !== false;
+      const lastEl = document.getElementById('sheets-last-sync-text');
+      lastEl.textContent = sheetsConfig.lastSyncedAt
+        ? `Last synced: ${new Date(sheetsConfig.lastSyncedAt).toLocaleString('en-IN')}`
+        : 'Not synced yet. Paste your Apps Script Web App URL to connect.';
+      updatePhotoStorageStatsUI();
+      const modal = document.getElementById('sheets-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSheetsModal() {
+      const modal = document.getElementById('sheets-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveSheetsConfig(e) {
+      e.preventDefault();
+      sheetsConfig.scriptUrl = document.getElementById('sheets-url-input').value.trim();
+      sheetsConfig.pin = document.getElementById('sheets-pin-input').value.trim();
+      sheetsConfig.autoSync = document.getElementById('sheets-autosync-input').checked;
+      saveSheetsConfig();
+      syncState = sheetsConfig.scriptUrl ? 'synced' : 'idle';
+      updateSyncStatusUI();
+      showToast(sheetsConfig.scriptUrl ? 'Google Sheets sync settings saved!' : 'Google Sheets sync disconnected.');
+    }
+
+    function stripPhotosForSync(sarees) {
+      return sarees.map((s) => {
+        const { photo, ...textOnly } = s;
+        return textOnly;
+      });
+    }
+
+    function setSheetsDiag(message, type) {
+      const box = document.getElementById('sheets-diag-box');
+      if (!box) return;
+      if (!message) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.className =
+        type === 'ok'
+          ? 'rounded-xl p-3 text-xs border border-emerald-300 bg-emerald-50/70 text-emerald-800 font-medium'
+          : 'rounded-xl p-3 text-xs border border-rose-300 bg-rose-50/70 text-rose-800 font-medium';
+      box.textContent = message;
+    }
+
+    async function parseAppsScriptResponse(res) {
+      const rawText = await res.text();
+      if (!rawText) throw new Error('Empty response from Google Apps Script.');
+      if (rawText.trim().startsWith('<')) {
+        throw new Error('Google returned a login/HTML page instead of JSON. Redeploy Apps Script with "Who has access: Anyone" and use the /exec URL.');
+      }
+      try {
+        return JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('Invalid JSON response from Apps Script: ' + rawText.slice(0, 80));
+      }
+    }
+
+    function formatSyncError(err) {
+      const msg = (err && err.message) || 'Unknown sync error';
+      if (msg.toLowerCase().includes('failed to fetch')) {
+        return 'Blocked by network/CORS. Confirm your Web App URL ends with /exec and Apps Script is deployed with "Who has access: Anyone".';
+      }
+      if (msg.toLowerCase().includes('invalid pin')) {
+        return 'Invalid PIN — enter 1234 (or whatever SYNC_PIN you set in Code.gs).';
+      }
+      return msg;
+    }
+
+    async function testSheetsConnection() {
+      const urlInput = document.getElementById('sheets-url-input')?.value.trim() || sheetsConfig.scriptUrl;
+      const pinInput = document.getElementById('sheets-pin-input')?.value.trim() ?? sheetsConfig.pin;
+      if (!urlInput) {
+        setSheetsDiag('Please paste your Google Apps Script Web App URL (ending in /exec).', 'error');
+        return;
+      }
+      if (!urlInput.includes('/exec')) {
+        setSheetsDiag('Your URL does not end in /exec. Copy the Web App URL from Deploy → Manage deployments.', 'error');
+        return;
+      }
+      setSheetsDiag('Testing connection to Google Sheets...', 'ok');
+      try {
+        const sep = urlInput.includes('?') ? '&' : '?';
+        const res = await fetch(`${urlInput}${sep}pin=${encodeURIComponent(pinInput)}`, {
+          method: 'GET',
+          redirect: 'follow',
+        });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) throw new Error(json.error || 'Connection rejected');
+        setSheetsDiag('Connected! ' + (json.status || 'VastraDesk Sync API is online.'), 'ok');
+        showToast('Google Sheets connection verified!');
+      } catch (err) {
+        const friendly = formatSyncError(err);
+        setSheetsDiag(friendly, 'error');
+        showToast(friendly, 'error');
+      }
+    }
+
+    async function syncActionToSheet(action, data) {
+      if (!sheetsConfig.scriptUrl || !sheetsConfig.autoSync) return;
+      syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        const res = await fetch(sheetsConfig.scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, pin: sheetsConfig.pin, data }),
+        });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) throw new Error(json.error || 'Sync failed');
+        sheetsConfig.lastSyncedAt = new Date().toISOString();
+        saveSheetsConfig();
+        syncState = 'synced';
+        updateSyncStatusUI();
+      } catch (err) {
+        console.error('Sheets sync error:', err);
+        syncState = 'error';
+        updateSyncStatusUI();
+        showToast('Sheet sync failed: ' + formatSyncError(err), 'warn');
+      }
+    }
+
+    async function pushAllToSheet() {
+      if (!sheetsConfig.scriptUrl) {
+        setSheetsDiag('Enter and save your Apps Script Web App URL first.', 'error');
+        showToast('Enter and save your Apps Script Web App URL first.', 'warn');
+        return;
+      }
+      syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        const res = await fetch(sheetsConfig.scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'pushAll',
+            pin: sheetsConfig.pin,
+            data: {
+              lots: state.lots,
+              sarees: stripPhotosForSync(state.sarees),
+              sales: state.sales,
+            },
+          }),
+        });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) throw new Error(json.error || 'Push failed');
+        sheetsConfig.lastSyncedAt = new Date().toISOString();
+        saveSheetsConfig();
+        syncState = 'synced';
+        updateSyncStatusUI();
+        document.getElementById('sheets-last-sync-text').textContent = `Last synced: ${new Date(sheetsConfig.lastSyncedAt).toLocaleString('en-IN')}`;
+        setSheetsDiag('All text & numeric data pushed to Google Sheets successfully!', 'ok');
+        showToast('All text & numeric data pushed to Google Sheets!');
+      } catch (err) {
+        console.error(err);
+        syncState = 'error';
+        updateSyncStatusUI();
+        const friendly = formatSyncError(err);
+        setSheetsDiag(friendly, 'error');
+        showToast('Push failed: ' + friendly, 'error');
+      }
+    }
+
+    async function pullFromSheet() {
+      if (!sheetsConfig.scriptUrl) {
+        setSheetsDiag('Enter and save your Apps Script Web App URL first.', 'error');
+        showToast('Enter and save your Apps Script Web App URL first.', 'warn');
+        return;
+      }
+      syncState = 'syncing';
+      updateSyncStatusUI();
+      try {
+        const sep = sheetsConfig.scriptUrl.includes('?') ? '&' : '?';
+        const url = `${sheetsConfig.scriptUrl}${sep}action=pull&pin=${encodeURIComponent(sheetsConfig.pin || '')}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await parseAppsScriptResponse(res);
+        if (!json.ok) throw new Error(json.error || 'Pull failed');
+
+        // Preserve local saree IDs & IndexedDB photo links by matching SKU
+        const existingBySku = {};
+        state.sarees.forEach((s) => {
+          existingBySku[s.sku.toLowerCase()] = s;
+        });
+
+        state.lots = Array.isArray(json.lots) ? json.lots : [];
+        state.sarees = (Array.isArray(json.sarees) ? json.sarees : []).map((s, idx) => {
+          const prev = existingBySku[(s.sku || '').toLowerCase()];
+          const id = prev ? prev.id : 'SAR-SH-' + idx + '-' + s.sku;
+          return {
+            ...s,
+            id,
+            swatch: prev ? prev.swatch : SWATCH_PRESETS[idx % SWATCH_PRESETS.length].grad,
+            photo: '',
+            hasPhoto: Boolean(photoCache[id]),
+          };
+        });
+
+        const idBySku = {};
+        state.sarees.forEach((s) => {
+          idBySku[(s.sku || '').toLowerCase()] = s.id;
+        });
+
+        state.sales = (Array.isArray(json.sales) ? json.sales : []).map((sale) => ({
+          ...sale,
+          sareeId: idBySku[(sale.sku || '').toLowerCase()] || sale.sareeId || '',
+        }));
+
+        state.lots.forEach((l) => rememberHub(l.hub));
+        state.sarees.forEach((s) => rememberHub(s.hub));
+
+        sheetsConfig.lastSyncedAt = new Date().toISOString();
+        saveSheetsConfig();
+        saveState();
+        syncState = 'synced';
+        updateSyncStatusUI();
+        renderApp();
+        closeSheetsModal();
+        showToast(`Pulled ${state.lots.length} lots, ${state.sarees.length} sarees & ${state.sales.length} sales from Sheet!`);
+      } catch (err) {
+        console.error(err);
+        syncState = 'error';
+        updateSyncStatusUI();
+        const friendly = formatSyncError(err);
+        setSheetsDiag(friendly, 'error');
+        showToast('Pull failed: ' + friendly, 'error');
+      }
+    }
+
+    /* -------------------- THEME (LIGHT / DARK MODE) -------------------- */
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const moonIcon = document.getElementById('theme-icon-moon');
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const label = document.getElementById('theme-toggle-label');
+      if (moonIcon && sunIcon && label) {
+        moonIcon.classList.toggle('hidden', isDark);
+        sunIcon.classList.toggle('hidden', !isDark);
+        label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(THEME_KEY);
+      } catch (e) {}
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {}
+      showToast(next === 'dark' ? 'Switched to Dark Mode' : 'Switched to Light Mode');
+    }
+
+    const CATEGORIES = [
+      'Daily & Office Wear',
+      'Festive & Semi-Formal',
+      'Bridal & Muhurtham',
+      'Bulk Gifting / Thamboolam',
+    ];
+
+    const CATEGORY_CODES = {
+      'Daily & Office Wear': 'DLY',
+      'Festive & Semi-Formal': 'FST',
+      'Bridal & Muhurtham': 'BRD',
+      'Bulk Gifting / Thamboolam': 'GFT',
+    };
+
+    const CHANNELS = [
+      'WhatsApp',
+      'Instagram',
+      'Walk-in',
+      'Apartment Pop-up',
+    ];
+
+    const DEFAULT_HUB_CHIPS = [
+      'Elampillai',
+      'Kanchipuram',
+      'Madurai',
+      'Surat',
+      'Sowcarpet',
+      'Coimbatore',
+    ];
+
+    const SWATCH_PRESETS = [
+      { name: 'Temple Maroon', grad: 'linear-gradient(135deg, #6D1B32 0%, #9E2B4B 100%)' },
+      { name: 'Peacock Teal', grad: 'linear-gradient(135deg, #0F5257 0%, #1F8A8C 100%)' },
+      { name: 'Mustard Gold', grad: 'linear-gradient(135deg, #9A6B11 0%, #D4A12A 100%)' },
+      { name: 'Royal Indigo', grad: 'linear-gradient(135deg, #1E2A69 0%, #3A4FA8 100%)' },
+      { name: 'Rani Pink', grad: 'linear-gradient(135deg, #9D174D 0%, #DB2777 100%)' },
+      { name: 'Emerald Green', grad: 'linear-gradient(135deg, #065F46 0%, #10B981 100%)' },
+    ];
+
+    // Global App State (starts completely blank)
+    let state = {
+      activeTab: 'dashboard',
+      lots: [],
+      sarees: [],
+      sales: [],
+      customHubs: [],
+      filters: {
+        search: '',
+        category: 'All',
+        status: 'All',
+        hub: 'All',
+      },
+      selectedSwatchIdx: 0,
+      pendingPhotoDataUrl: '',
+      photoVisualStats: null,
+      priceAdvisor: {
+        mode: 'instant',
+        loading: false,
+        fallbackNote: '',
+        quickMovePrice: 0,
+        recommendedPrice: 0,
+        premiumPrice: 0,
+        visualObservations: '',
+        marketRationale: '',
+        suggestedTags: [],
+      },
+      clearanceDiscounts: {},
+      pendingDelete: null,
+    };
+
+    /* -------------------- PERSISTENCE -------------------- */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.lots = Array.isArray(parsed.lots) ? parsed.lots : [];
+          state.sarees = Array.isArray(parsed.sarees) ? parsed.sarees : [];
+          state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+          state.customHubs = Array.isArray(parsed.customHubs) ? parsed.customHubs : [];
+        }
+      } catch (err) {
+        console.error('Failed to load localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          lots: state.lots,
+          sarees: stripPhotosForSync(state.sarees),
+          sales: state.sales,
+          customHubs: state.customHubs,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('Failed to save localStorage:', err);
+        showToast('Storage full! Try exporting a backup.', 'error');
+      }
+    }
+
+    /* -------------------- HELPERS -------------------- */
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatINR(val) {
+      const num = Number(val) || 0;
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+    }
+
+    function formatPct(val) {
+      const num = Number(val);
+      if (!isFinite(num)) return '0.0%';
+      return num.toFixed(1) + '%';
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function daysSince(dateStr) {
+      if (!dateStr) return 0;
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return 0;
+      const now = new Date();
+      const diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diff);
+    }
+
+    function rememberHub(hubName) {
+      const clean = String(hubName || '').trim();
+      if (!clean) return;
+      const exists = state.customHubs.some((h) => h.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.customHubs.push(clean);
+      }
+    }
+
+    function getAllHubSuggestions() {
+      const seen = new Set();
+      const list = [];
+      const pushUnique = (h) => {
+        const clean = String(h || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(clean);
+        }
+      };
+      DEFAULT_HUB_CHIPS.forEach(pushUnique);
+      state.customHubs.forEach(pushUnique);
+      state.lots.forEach((l) => pushUnique(l.hub));
+      state.sarees.forEach((s) => pushUnique(s.hub));
+      return list;
+    }
+
+    function getActiveDataHubs() {
+      const seen = new Set();
+      const list = [];
+      const pushUnique = (h) => {
+        const clean = String(h || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(clean);
+        }
+      };
+      state.lots.forEach((l) => pushUnique(l.hub));
+      state.sarees.forEach((s) => pushUnique(s.hub));
+      return list.sort((a, b) => a.localeCompare(b));
+    }
+
+    function getHubPrefix(hubName) {
+      const letters = String(hubName || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase();
+      return letters.length > 0 ? letters : 'DIR';
+    }
+
+    function getNextLotId() {
+      const nextNum = state.lots.length + 1;
+      return 'LOT-' + String(nextNum).padStart(3, '0');
+    }
+
+    function getNextOrderId() {
+      const nextNum = state.sales.length + 1;
+      return 'ORD-' + String(nextNum).padStart(3, '0');
+    }
+
+    function getSaleForSaree(sareeId) {
+      return state.sales.find((s) => s.sareeId === sareeId) || null;
+    }
+
+    function getSareeNetProfit(saree) {
+      const sale = getSaleForSaree(saree.id);
+      if (!sale) return 0;
+      return (Number(sale.soldPrice) || 0) - (Number(saree.landedCost) || 0) - (Number(sale.shipping) || 0) - (Number(sale.fee) || 0);
+    }
+
+    function getClearanceItems() {
+      const flagged = [];
+      state.sarees.forEach((s) => {
+        if (s.status !== 'In Stock') return;
+        const age = daysSince(s.purchaseDate);
+        const isSlowMover = age >= 30;
+        let isBrokenSet = false;
+        if (s.lotId) {
+          const lot = state.lots.find((l) => l.id === s.lotId);
+          if (lot && Number(lot.qty) > 1) {
+            const remainingInLot = state.sarees.filter(
+              (item) => item.lotId === s.lotId && (item.status === 'In Stock' || item.status === '24h Hold')
+            ).length;
+            if (remainingInLot === 1) {
+              isBrokenSet = true;
+            }
+          }
+        }
+        if (isSlowMover || isBrokenSet) {
+          flagged.push({
+            saree: s,
+            age,
+            isSlowMover,
+            isBrokenSet,
+          });
+        }
+      });
+      return flagged;
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-rose-700 text-white border-rose-800'
+          : type === 'warn'
+          ? 'bg-amber-600 text-white border-amber-700'
+          : 'bg-stone-900 text-white border-stone-800';
+      div.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center justify-between gap-2 ${colors}`;
+      div.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s';
+        setTimeout(() => div.remove(), 250);
+      }, 2800);
+    }
+
+    /* -------------------- NAVIGATION -------------------- */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      updateNavUI();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavUI() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab') === state.activeTab;
+        btn.classList.remove('tab-active', 'tab-inactive');
+        btn.classList.add(isActive ? 'tab-active' : 'tab-inactive');
+      });
+      const clearanceCount = getClearanceItems().length;
+      const badge = document.getElementById('clearance-badge');
+      if (badge) {
+        if (clearanceCount > 0) {
+          badge.textContent = clearanceCount;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderApp() {
+      updateNavUI();
+      const root = document.getElementById('app-root');
+      if (state.activeTab === 'dashboard') {
+        root.innerHTML = renderDashboardView();
+      } else if (state.activeTab === 'inventory') {
+        root.innerHTML = renderInventoryView();
+      } else if (state.activeTab === 'add') {
+        root.innerHTML = renderAddStockView();
+        initAddStockListeners();
+      } else if (state.activeTab === 'wholesalers') {
+        root.innerHTML = renderWholesalersView();
+      } else if (state.activeTab === 'clearance') {
+        root.innerHTML = renderClearanceView();
+      }
+    }
+
+    /* ==================== VIEW 1: DASHBOARD ==================== */
+    function renderDashboardView() {
+      const totalCapital = state.lots.reduce((sum, l) => sum + (Number(l.totalInvestment) || 0), 0);
+      const totalRevenue = state.sales.reduce((sum, s) => sum + (Number(s.soldPrice) || 0), 0);
+      let totalNetProfit = 0;
+      state.sales.forEach((sale) => {
+        const saree = state.sarees.find((s) => s.id === sale.sareeId);
+        const landed = saree ? Number(saree.landedCost) || 0 : 0;
+        totalNetProfit += (Number(sale.soldPrice) || 0) - landed - (Number(sale.shipping) || 0) - (Number(sale.fee) || 0);
+      });
+      const overallNetMargin = totalRevenue > 0 ? (totalNetProfit / totalRevenue) * 100 : 0;
+
+      const activeSarees = state.sarees.filter((s) => s.status === 'In Stock' || s.status === '24h Hold');
+      const activeInventoryValue = activeSarees.reduce((sum, s) => sum + (Number(s.landedCost) || 0), 0);
+      const inStockCount = state.sarees.filter((s) => s.status === 'In Stock').length;
+      const holdCount = state.sarees.filter((s) => s.status === '24h Hold').length;
+      const slowMoversCount = state.sarees.filter((s) => s.status === 'In Stock' && daysSince(s.purchaseDate) >= 30).length;
+
+      const kpis = [
+        { label: 'Total Capital Invested', val: formatINR(totalCapital), sub: `${state.lots.length} wholesale lot(s)`, accent: 'text-maroon' },
+        { label: 'Total Sales Revenue', val: formatINR(totalRevenue), sub: `${state.sales.length} order(s) closed`, accent: 'text-stone-900' },
+        { label: 'Total Net Profit', val: formatINR(totalNetProfit), sub: 'After freight, shipping & fees', accent: totalNetProfit >= 0 ? 'text-emerald-700' : 'text-rose-700' },
+        { label: 'Overall Net Margin', val: formatPct(overallNetMargin), sub: 'Net profit / revenue', accent: 'text-gold-dark' },
+        { label: 'Active Inventory (Cost)', val: formatINR(activeInventoryValue), sub: 'In Stock + 24h Hold', accent: 'text-stone-900' },
+        { label: 'Pieces In Stock', val: String(inStockCount), sub: 'Ready to sell', accent: 'text-maroon' },
+        { label: '24h Holds', val: String(holdCount), sub: 'Awaiting buyer payment', accent: 'text-amber-700' },
+        { label: 'Slow Movers (30+ Days)', val: String(slowMoversCount), sub: 'Flagged for clearance', accent: slowMoversCount > 0 ? 'text-rose-700' : 'text-stone-700' },
+      ];
+
+      // Category breakdown
+      const catMap = {};
+      CATEGORIES.forEach((c) => {
+        catMap[c] = { sold: 0, rev: 0, profit: 0 };
+      });
+      // Hub breakdown (dynamic)
+      const hubMap = {};
+      // Channel breakdown
+      const chanMap = {};
+      CHANNELS.forEach((ch) => {
+        chanMap[ch] = { sold: 0, rev: 0, profit: 0 };
+      });
+
+      state.sales.forEach((sale) => {
+        const saree = state.sarees.find((s) => s.id === sale.sareeId);
+        const rev = Number(sale.soldPrice) || 0;
+        const landed = saree ? Number(saree.landedCost) || 0 : 0;
+        const prof = rev - landed - (Number(sale.shipping) || 0) - (Number(sale.fee) || 0);
+
+        if (saree && catMap[saree.category]) {
+          catMap[saree.category].sold += 1;
+          catMap[saree.category].rev += rev;
+          catMap[saree.category].profit += prof;
+        }
+        const hubKey = saree && saree.hub ? saree.hub : 'Unspecified';
+        if (!hubMap[hubKey]) hubMap[hubKey] = { sold: 0, rev: 0, profit: 0 };
+        hubMap[hubKey].sold += 1;
+        hubMap[hubKey].rev += rev;
+        hubMap[hubKey].profit += prof;
+
+        if (chanMap[sale.channel]) {
+          chanMap[sale.channel].sold += 1;
+          chanMap[sale.channel].rev += rev;
+          chanMap[sale.channel].profit += prof;
+        }
+      });
+
+      const isEmptyWorkspace = state.lots.length === 0 && state.sarees.length === 0;
+
+      // Lot breakeven rows
+      const lotBreakevenHtml =
+        state.lots.length === 0
+          ? `<div class="text-center py-8 px-4">
+               <p class="text-sm font-semibold text-stone-700">No wholesale lots logged yet</p>
+               <p class="text-xs text-stone-500 mt-1">Log your first wholesale purchase to track capital recovery and breakeven progress.</p>
+               <button type="button" onclick="switchTab('add')" class="mt-3 px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs font-semibold transition">Log Your First Wholesale Lot</button>
+             </div>`
+          : state.lots
+              .map((lot) => {
+                const lotSarees = state.sarees.filter((s) => s.lotId === lot.id);
+                const lotSareeIds = new Set(lotSarees.map((s) => s.id));
+                const recovered = state.sales
+                  .filter((sale) => lotSareeIds.has(sale.sareeId))
+                  .reduce((sum, sale) => sum + (Number(sale.soldPrice) || 0), 0);
+                const inv = Number(lot.totalInvestment) || 0;
+                const pct = inv > 0 ? Math.min(100, (recovered / inv) * 100) : 0;
+                const isProfitZone = inv > 0 && recovered >= inv;
+                return `
+                  <div class="p-4 rounded-xl border border-sand bg-ivory/40 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="text-xs font-bold text-maroon">${escapeHtml(lot.id)}</span>
+                        <span class="text-xs font-semibold text-stone-800 ml-1.5">${escapeHtml(lot.wholesaler)}</span>
+                        <span class="text-[11px] text-stone-500 ml-1.5">• ${escapeHtml(lot.hub)} • ${lot.qty} pcs</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          isProfitZone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }">
+                          ${isProfitZone ? 'Pure Profit Zone' : 'Recovering'}
+                        </span>
+                        <button type="button" onclick="openDeleteModal('lot', '${escapeHtml(lot.id)}')" title="Delete Lot" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-700 hover:bg-rose-50 transition">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand/70 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-300 ${
+                        isProfitZone ? 'bg-emerald-600' : 'bg-maroon'
+                      }" style="width: ${pct.toFixed(1)}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-stone-600">
+                      <span>Recovered: <strong class="text-stone-900">${formatINR(recovered)}</strong></span>
+                      <span>Invested: <strong class="text-stone-900">${formatINR(inv)}</strong> (${pct.toFixed(0)}%)</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      const hubRows = Object.keys(hubMap);
+
+      return `
+        <div class="space-y-6">
+          ${
+            isEmptyWorkspace
+              ? `<div class="bg-white rounded-2xl border border-sand p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+                   <div>
+                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-light text-gold-dark text-[11px] font-bold uppercase tracking-wider mb-2">Fresh Workspace</span>
+                     <h2 class="text-lg font-bold text-stone-900">Welcome to VastraDesk</h2>
+                     <p class="text-xs sm:text-sm text-stone-600 mt-1">Start by logging your first wholesale saree lot, then add individual sarees with automatic landed cost and margin guardrails.</p>
+                   </div>
+                   <div class="flex flex-wrap gap-2 shrink-0">
+                     <button type="button" onclick="switchTab('add')" class="px-4 py-2.5 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs sm:text-sm font-semibold shadow-sm transition">Log Your First Wholesale Lot</button>
+                     <button type="button" onclick="switchTab('add')" class="px-4 py-2.5 rounded-xl bg-maroon-soft hover:bg-maroon/15 text-maroon text-xs sm:text-sm font-semibold transition">Add Your First Saree</button>
+                   </div>
+                 </div>`
+              : ''
+          }
+
+          <!-- 8 KPI Cards -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            ${kpis
+              .map(
+                (k) => `
+                <div class="bg-white rounded-2xl border border-sand p-4 shadow-xs flex flex-col justify-between">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">${k.label}</p>
+                  <p class="text-xl sm:text-2xl font-extrabold mt-1.5 ${k.accent}">${k.val}</p>
+                  <p class="text-[11px] text-stone-400 mt-1">${k.sub}</p>
+                </div>
+              `
+              )
+              .join('')}
+          </section>
+
+          <!-- Wholesale Lot Breakeven Tracker -->
+          <section class="bg-white rounded-2xl border border-sand p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-stone-900">Wholesale Lot Breakeven Tracker</h2>
+                <p class="text-xs text-stone-500">Tracks capital recovery per lot so you know when remaining pieces are pure profit.</p>
+              </div>
+              <button type="button" onclick="switchTab('add')" class="text-xs font-semibold text-maroon hover:underline">+ Log Lot</button>
+            </div>
+            <div class="space-y-3">
+              ${lotBreakevenHtml}
+            </div>
+          </section>
+
+          <!-- 3 Breakdown Tables -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- By Category -->
+            <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs">
+              <h3 class="text-sm font-bold text-stone-900 mb-3">By Category</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-[11px] text-stone-500 border-b border-sand">
+                    <tr>
+                      <th class="pb-2 font-semibold">Category</th>
+                      <th class="pb-2 font-semibold text-right">Rev</th>
+                      <th class="pb-2 font-semibold text-right">Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sand/60">
+                    ${CATEGORIES.map(
+                      (c) => `
+                        <tr>
+                          <td class="py-2.5 font-medium text-stone-800">${escapeHtml(c)}</td>
+                          <td class="py-2.5 text-right text-stone-700">${formatINR(catMap[c].rev)}</td>
+                          <td class="py-2.5 text-right font-semibold ${catMap[c].profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(catMap[c].profit)}</td>
+                        </tr>
+                      `
+                    ).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- By Sourcing Hub (Dynamic) -->
+            <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs">
+              <h3 class="text-sm font-bold text-stone-900 mb-3">By Sourcing Hub</h3>
+              ${
+                hubRows.length === 0
+                  ? `<p class="text-xs text-stone-400 py-6 text-center">No sales recorded by hub yet.</p>`
+                  : `<div class="overflow-x-auto">
+                      <table class="w-full text-xs text-left">
+                        <thead class="text-[11px] text-stone-500 border-b border-sand">
+                          <tr>
+                            <th class="pb-2 font-semibold">Hub</th>
+                            <th class="pb-2 font-semibold text-right">Rev</th>
+                            <th class="pb-2 font-semibold text-right">Profit</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sand/60">
+                          ${hubRows
+                            .map(
+                              (h) => `
+                              <tr>
+                                <td class="py-2.5 font-medium text-stone-800">${escapeHtml(h)}</td>
+                                <td class="py-2.5 text-right text-stone-700">${formatINR(hubMap[h].rev)}</td>
+                                <td class="py-2.5 text-right font-semibold ${hubMap[h].profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(hubMap[h].profit)}</td>
+                              </tr>
+                            `
+                            )
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>`
+              }
+            </div>
+
+            <!-- By Sales Channel -->
+            <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs">
+              <h3 class="text-sm font-bold text-stone-900 mb-3">By Sales Channel</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-[11px] text-stone-500 border-b border-sand">
+                    <tr>
+                      <th class="pb-2 font-semibold">Channel</th>
+                      <th class="pb-2 font-semibold text-right">Rev</th>
+                      <th class="pb-2 font-semibold text-right">Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sand/60">
+                    ${CHANNELS.map(
+                      (ch) => `
+                        <tr>
+                          <td class="py-2.5 font-medium text-stone-800">${escapeHtml(ch)}</td>
+                          <td class="py-2.5 text-right text-stone-700">${formatINR(chanMap[ch].rev)}</td>
+                          <td class="py-2.5 text-right font-semibold ${chanMap[ch].profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(chanMap[ch].profit)}</td>
+                        </tr>
+                      `
+                    ).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ==================== VIEW 2: INVENTORY ==================== */
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      renderApp();
+    }
+
+    function renderInventoryView() {
+      const { search, category, status, hub } = state.filters;
+      const activeHubs = getActiveDataHubs();
+
+      const filtered = state.sarees.filter((s) => {
+        if (category !== 'All' && s.category !== category) return false;
+        if (status !== 'All' && s.status !== status) return false;
+        if (hub !== 'All' && s.hub !== hub) return false;
+        if (search.trim()) {
+          const q = search.trim().toLowerCase();
+          const hay = `${s.sku} ${s.name} ${s.fabric} ${s.color} ${s.hub} ${s.lotId || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const cardsHtml =
+        state.sarees.length === 0
+          ? `<div class="bg-white rounded-2xl border border-sand p-10 text-center space-y-3">
+               <p class="text-base font-bold text-stone-800">Your Saree Inventory is Empty</p>
+               <p class="text-xs text-stone-500 max-w-md mx-auto">Add your first saree to generate SKUs, calculate landed cost &amp; margins, and copy ready-to-send WhatsApp messages.</p>
+               <button type="button" onclick="switchTab('add')" class="px-5 py-2.5 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs sm:text-sm font-semibold transition">Add Your First Saree</button>
+             </div>`
+          : filtered.length === 0
+          ? `<div class="bg-white rounded-2xl border border-sand p-10 text-center">
+               <p class="text-sm font-semibold text-stone-700">No sarees match your current filters.</p>
+             </div>`
+          : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered
+                .map((s) => {
+                  const landed = Number(s.landedCost) || 0;
+                  const price = Number(s.sellingPrice) || 0;
+                  const estMargin = price > 0 ? ((price - landed) / price) * 100 : 0;
+                  const marginColor =
+                    estMargin >= 35
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : estMargin >= 15
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-rose-100 text-rose-800';
+                  const statusColor =
+                    s.status === 'In Stock'
+                      ? 'bg-emerald-600 text-white'
+                      : s.status === '24h Hold'
+                      ? 'bg-amber-500 text-white'
+                      : s.status === 'Sold'
+                      ? 'bg-maroon text-white'
+                      : 'bg-stone-600 text-white';
+
+                  const photoSrc = photoCache[s.id] || s.photo || '';
+                  const banner = photoSrc
+                    ? `<img src="${photoSrc}" alt="${escapeHtml(s.name)}" class="w-full h-44 object-cover" />`
+                    : `<div class="w-full h-44 flex flex-col items-center justify-center text-white p-4 text-center" style="background: ${s.swatch || SWATCH_PRESETS[0].grad}">
+                         <span class="text-xs uppercase tracking-widest opacity-80 font-semibold">${escapeHtml(s.fabric)}</span>
+                         <span class="text-sm font-bold mt-1">${escapeHtml(s.color)}</span>
+                       </div>`;
+
+                  const isSold = s.status === 'Sold';
+
+                  return `
+                    <div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-xs flex flex-col justify-between">
+                      <div>
+                        <div class="relative">
+                          ${banner}
+                          <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${statusColor}">${escapeHtml(s.status)}</span>
+                          <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-black/65 text-white text-[11px] font-mono font-semibold">${escapeHtml(s.sku)}</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                          <div>
+                            <h3 class="text-sm font-bold text-stone-900 leading-snug">${escapeHtml(s.name)}</h3>
+                            <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(s.category)} • ${escapeHtml(s.fabric)}</p>
+                          </div>
+
+                          <div class="flex flex-wrap gap-1.5 text-[11px]">
+                            <span class="px-2 py-0.5 rounded-md bg-maroon-soft text-maroon font-semibold">${escapeHtml(s.hub || 'Direct')}</span>
+                            ${s.lotId ? `<span class="px-2 py-0.5 rounded-md bg-gold-light text-gold-dark font-semibold">${escapeHtml(s.lotId)}</span>` : `<span class="px-2 py-0.5 rounded-md bg-ivory border border-sand text-stone-500">Direct Entry</span>`}
+                            <span class="px-2 py-0.5 rounded-md bg-ivory border border-sand text-stone-600">Blouse: ${escapeHtml(s.blouse)}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-ivory border border-sand text-stone-600">${escapeHtml(s.washCare)}</span>
+                          </div>
+
+                          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-sand/70 text-xs">
+                            <div>
+                              <p class="text-[10px] text-stone-400 uppercase font-semibold">Landed</p>
+                              <p class="font-bold text-stone-800">${formatINR(landed)}</p>
+                            </div>
+                            <div>
+                              <p class="text-[10px] text-stone-400 uppercase font-semibold">Target</p>
+                              <p class="font-bold text-maroon">${formatINR(price)}</p>
+                            </div>
+                            <div class="text-right">
+                              <p class="text-[10px] text-stone-400 uppercase font-semibold">Margin</p>
+                              <span class="inline-block px-1.5 py-0.5 rounded-md text-[11px] font-bold ${marginColor}">${formatPct(estMargin)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Quick Actions -->
+                      <div class="px-4 pb-4 pt-2 flex flex-wrap gap-1.5 border-t border-sand/50 bg-ivory/30">
+                        ${
+                          !isSold
+                            ? `<button type="button" onclick="toggleHold('${s.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
+                                s.status === '24h Hold'
+                                  ? 'bg-amber-100 border-amber-300 text-amber-900'
+                                  : 'bg-white border-sand text-stone-700 hover:bg-amber-50'
+                              }">${s.status === '24h Hold' ? 'Release Hold' : '24h Hold'}</button>`
+                            : ''
+                        }
+                        <button type="button" onclick="copyWhatsAppText('${s.id}')" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-sand hover:bg-emerald-50 hover:text-emerald-800 text-stone-700 text-[11px] font-semibold transition">Copy WhatsApp</button>
+                        ${
+                          !isSold
+                            ? `<button type="button" onclick="toggleDamaged('${s.id}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
+                                s.status === 'Damaged'
+                                  ? 'bg-stone-700 border-stone-700 text-white'
+                                  : 'bg-white border-sand text-stone-600 hover:bg-stone-100'
+                              }">${s.status === 'Damaged' ? 'Restore' : 'Damaged'}</button>`
+                            : ''
+                        }
+                        <button type="button" onclick="openDeleteModal('saree', '${s.id}')" title="Delete Saree" class="px-2.5 py-1.5 rounded-lg bg-white border border-sand text-stone-500 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-[11px] font-semibold transition flex items-center gap-1">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                          Delete
+                        </button>
+                        ${
+                          !isSold
+                            ? `<button type="button" onclick="openSaleModal('${s.id}')" class="w-full mt-1 px-3 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs font-semibold transition">Record Sale</button>`
+                            : `<div class="w-full mt-1 px-3 py-1.5 rounded-xl bg-maroon-soft text-maroon text-[11px] font-semibold text-center">Sold — Check Dashboard for Net Profit</div>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`;
+
+      const soldPhotosCount = state.sarees.filter((s) => s.status === 'Sold' && photoCache[s.id]).length;
+
+      return `
+        <div class="space-y-4">
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl border border-sand p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              value="${escapeHtml(search)}"
+              oninput="updateFilter('search', this.value)"
+              placeholder="Search SKU, saree name, fabric..."
+              class="px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm"
+            />
+            <select onchange="updateFilter('category', this.value)" class="px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+              <option value="All" ${category === 'All' ? 'selected' : ''}>All Categories</option>
+              ${CATEGORIES.map((c) => `<option value="${escapeHtml(c)}" ${category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+            <select onchange="updateFilter('status', this.value)" class="px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+              <option value="All" ${status === 'All' ? 'selected' : ''}>All Statuses</option>
+              <option value="In Stock" ${status === 'In Stock' ? 'selected' : ''}>In Stock</option>
+              <option value="24h Hold" ${status === '24h Hold' ? 'selected' : ''}>24h Hold</option>
+              <option value="Sold" ${status === 'Sold' ? 'selected' : ''}>Sold</option>
+              <option value="Damaged" ${status === 'Damaged' ? 'selected' : ''}>Damaged</option>
+            </select>
+            <select onchange="updateFilter('hub', this.value)" class="px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+              <option value="All" ${hub === 'All' ? 'selected' : ''}>All Sourcing Hubs</option>
+              ${activeHubs.map((h) => `<option value="${escapeHtml(h)}" ${hub === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
+            </select>
+          </div>
+
+          ${
+            soldPhotosCount > 0
+              ? `<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-ivory/80 border border-sand text-xs">
+                   <span class="text-stone-600"><strong class="text-stone-900">${soldPhotosCount}</strong> photo(s) from sold sarees are still cached on this device.</span>
+                   <button type="button" onclick="clearSoldSareePhotos()" class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-sand text-stone-700 font-semibold transition">Clear Sold Photos</button>
+                 </div>`
+              : ''
+          }
+
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function toggleHold(sareeId) {
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s || s.status === 'Sold') return;
+      s.status = s.status === '24h Hold' ? 'In Stock' : '24h Hold';
+      saveState();
+      syncActionToSheet('updateSareeStatus', { sku: s.sku, status: s.status });
+      renderApp();
+      showToast(s.status === '24h Hold' ? `${s.sku} placed on 24h Hold.` : `${s.sku} returned to In Stock.`);
+    }
+
+    function toggleDamaged(sareeId) {
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s || s.status === 'Sold') return;
+      s.status = s.status === 'Damaged' ? 'In Stock' : 'Damaged';
+      saveState();
+      syncActionToSheet('updateSareeStatus', { sku: s.sku, status: s.status });
+      renderApp();
+      showToast(s.status === 'Damaged' ? `${s.sku} marked as Damaged.` : `${s.sku} restored to In Stock.`);
+    }
+
+    function copyWhatsAppText(sareeId) {
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s) return;
+      const text = `Code: ${s.sku} | ${s.name} (${s.fabric}, ${s.color}) | Blouse: ${s.blouse} | ${formatINR(s.sellingPrice)} + Shipping | DM to book!`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp message copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== SALE MODAL LOGIC ==================== */
+    function openSaleModal(sareeId) {
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s) return;
+      document.getElementById('sale-saree-id').value = s.id;
+      document.getElementById('sale-modal-subtitle').textContent = `${s.sku} — ${s.name} (Landed: ${formatINR(s.landedCost)})`;
+      document.getElementById('sale-order-id').value = getNextOrderId();
+      document.getElementById('sale-date').value = todayISO();
+      document.getElementById('sale-customer').value = '';
+      document.getElementById('sale-price').value = s.sellingPrice || 0;
+      document.getElementById('sale-shipping').value = 0;
+      document.getElementById('sale-fee').value = 0;
+      updateSaleLivePreview();
+      const modal = document.getElementById('sale-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSaleModal() {
+      const modal = document.getElementById('sale-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateSaleLivePreview() {
+      const sareeId = document.getElementById('sale-saree-id').value;
+      const s = state.sarees.find((item) => item.id === sareeId);
+      const landed = s ? Number(s.landedCost) || 0 : 0;
+      const soldPrice = Number(document.getElementById('sale-price').value) || 0;
+      const shipping = Number(document.getElementById('sale-shipping').value) || 0;
+      const fee = Number(document.getElementById('sale-fee').value) || 0;
+      const netProfit = soldPrice - landed - shipping - fee;
+      const netMargin = soldPrice > 0 ? (netProfit / soldPrice) * 100 : 0;
+
+      const profitEl = document.getElementById('sale-preview-profit');
+      const marginEl = document.getElementById('sale-preview-margin');
+      profitEl.textContent = formatINR(netProfit);
+      profitEl.className = `text-lg font-extrabold ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+      marginEl.textContent = formatPct(netMargin);
+    }
+
+    function handleRecordSale(e) {
+      e.preventDefault();
+      const sareeId = document.getElementById('sale-saree-id').value;
+      const s = state.sarees.find((item) => item.id === sareeId);
+      if (!s) return;
+
+      const sale = {
+        id: document.getElementById('sale-order-id').value.trim() || getNextOrderId(),
+        sareeId: s.id,
+        sku: s.sku,
+        date: document.getElementById('sale-date').value || todayISO(),
+        customer: document.getElementById('sale-customer').value.trim(),
+        channel: document.getElementById('sale-channel').value,
+        delivery: document.getElementById('sale-delivery').value,
+        soldPrice: Number(document.getElementById('sale-price').value) || 0,
+        shipping: Number(document.getElementById('sale-shipping').value) || 0,
+        fee: Number(document.getElementById('sale-fee').value) || 0,
+      };
+
+      s.status = 'Sold';
+      state.sales.push(sale);
+      saveState();
+      syncActionToSheet('recordSale', { sale, sku: s.sku });
+      closeSaleModal();
+      renderApp();
+      showToast(`Sale ${sale.id} recorded for ${s.sku}!`);
+    }
+
+    /* ==================== VIEW 3: ADD STOCK & CALCULATOR ==================== */
+    function renderAddStockView() {
+      const hubSuggestions = getAllHubSuggestions();
+      const datalistOptions = hubSuggestions.map((h) => `<option value="${escapeHtml(h)}"></option>`).join('');
+      const quickChips = (targetInputId) =>
+        hubSuggestions
+          .slice(0, 8)
+          .map(
+            (h) =>
+              `<button type="button" onclick="pickHubChip('${targetInputId}', '${escapeHtml(h)}')" class="px-2 py-0.5 rounded-md bg-ivory hover:bg-maroon-soft hover:text-maroon border border-sand text-[11px] font-medium text-stone-600 transition">${escapeHtml(h)}</button>`
+          )
+          .join('');
+
+      const lotOptions = state.lots
+        .map(
+          (l) =>
+            `<option value="${escapeHtml(l.id)}">${escapeHtml(l.id)} — ${escapeHtml(l.wholesaler)} (${escapeHtml(l.hub)}, +${formatINR(l.extraCostPerPc)}/pc)</option>`
+        )
+        .join('');
+
+      return `
+        <datalist id="hub-suggestions-list">${datalistOptions}</datalist>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <!-- CARD A: LOG WHOLESALE LOT -->
+          <section class="bg-white rounded-2xl border border-sand p-5 shadow-xs space-y-4">
+            <div class="border-b border-sand pb-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gold-dark bg-gold-light px-2 py-0.5 rounded-full">Step 1</span>
+              <h2 class="text-base font-bold text-stone-900 mt-1">Log Wholesale Lot</h2>
+              <p class="text-xs text-stone-500">Splits parcel transport and packaging evenly across every saree in the lot.</p>
+            </div>
+
+            <form id="lot-form" onsubmit="handleAddLot(event)" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Lot ID</label>
+                  <input type="text" id="lot-id" required value="${getNextLotId()}" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm font-mono font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Purchase Date</label>
+                  <input type="date" id="lot-date" required value="${todayISO()}" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Wholesaler Name</label>
+                  <input type="text" id="lot-wholesaler" required placeholder="e.g., Sri Murugan Tex" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Sourcing Hub (Customizable)</label>
+                  <input type="text" id="lot-hub" list="hub-suggestions-list" required placeholder="Type any hub (e.g., Arni, Erode)" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider font-semibold text-stone-400">Quick pick:</span>
+                ${quickChips('lot-hub')}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Total Qty</label>
+                  <input type="number" id="lot-qty" min="1" step="1" required placeholder="10" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Bill (₹)</label>
+                  <input type="number" id="lot-bill" min="0" step="1" required placeholder="12000" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Transport (₹)</label>
+                  <input type="number" id="lot-transport" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Packaging (₹)</label>
+                  <input type="number" id="lot-packaging" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+              </div>
+
+              <!-- Live Lot Preview -->
+              <div class="rounded-xl p-3.5 bg-maroon-soft/60 border border-maroon/15 flex items-center justify-between gap-4">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Total Lot Investment</p>
+                  <p id="lot-preview-total" class="text-lg font-extrabold text-maroon">₹0</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Extra Cost / Piece</p>
+                  <p id="lot-preview-extra" class="text-base font-bold text-stone-900">₹0</p>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-sm font-semibold shadow-sm transition">
+                Save Wholesale Lot
+              </button>
+            </form>
+          </section>
+
+          <!-- CARD B: ADD SAREE & LIVE MARGIN CALCULATOR -->
+          <section class="bg-white rounded-2xl border border-sand p-5 shadow-xs space-y-4">
+            <div class="border-b border-sand pb-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-maroon bg-maroon-soft px-2 py-0.5 rounded-full">Direct or Lot-Linked</span>
+              <h2 class="text-base font-bold text-stone-900 mt-1">Add Saree &amp; Live Margin Calculator</h2>
+              <p class="text-xs text-stone-500">Add a saree directly without a lot, or link an existing lot to auto-fill hub &amp; freight.</p>
+            </div>
+
+            <form id="saree-form" onsubmit="handleAddSaree(event)" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Link to Wholesale Lot (Optional)</label>
+                  <select id="saree-lot" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+                    <option value="">None (Direct / Standalone Entry)</option>
+                    ${lotOptions}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">SKU (Auto-Generated, Editable)</label>
+                  <input type="text" id="saree-sku" required class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm font-mono font-semibold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Sourcing Hub (Customizable)</label>
+                  <input type="text" id="saree-hub" list="hub-suggestions-list" placeholder="Type any hub (or leave blank)" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maroon/30 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Wholesaler / Source (Optional)</label>
+                  <input type="text" id="saree-wholesaler" placeholder="e.g., Direct Weaver, Local Shop" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider font-semibold text-stone-400">Quick pick:</span>
+                ${quickChips('saree-hub')}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Saree Name</label>
+                  <input type="text" id="saree-name" required placeholder="e.g., Soft Silk Temple Border" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Purchase Date</label>
+                  <input type="date" id="saree-date" required value="${todayISO()}" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Category</label>
+                  <select id="saree-category" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm">
+                    ${CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Fabric / Weave</label>
+                  <input type="text" id="saree-fabric" required placeholder="e.g., Soft Silk, Chettinad Cotton" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Color</label>
+                  <input type="text" id="saree-color" required value="${escapeHtml(SWATCH_PRESETS[state.selectedSwatchIdx].name)}" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Blouse Included</label>
+                  <select id="saree-blouse" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 text-sm">
+                    <option value="Contrast">Contrast</option>
+                    <option value="Running">Running</option>
+                    <option value="No Blouse">No Blouse</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Wash Care</label>
+                  <select id="saree-wash" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 text-sm">
+                    <option value="Dry Clean Only">Dry Clean Only</option>
+                    <option value="Home Wash">Home Wash</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Optional Photo + Swatch Selector -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Saree Photo (Used for AI &amp; Visual Pricing)</label>
+                  <div class="relative rounded-xl border-2 border-dashed border-sand bg-ivory/40 hover:border-maroon/40 transition p-2.5">
+                    <div id="photo-preview-wrap" class="${state.pendingPhotoDataUrl ? 'flex' : 'hidden'} items-center gap-2.5 mb-2">
+                      <img id="photo-preview-img" src="${state.pendingPhotoDataUrl || ''}" alt="Saree preview" class="w-12 h-12 rounded-lg object-cover border border-sand shrink-0" />
+                      <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-semibold text-stone-800 truncate">Photo ready for analysis</p>
+                        <button type="button" onclick="clearPendingPhoto()" class="text-[11px] font-semibold text-rose-700 hover:underline">Remove photo</button>
+                      </div>
+                    </div>
+                    <input type="file" id="saree-photo" accept="image/*" class="w-full text-xs text-stone-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-maroon-soft file:text-maroon hover:file:bg-maroon/15 cursor-pointer" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Fallback Swatch Color</label>
+                  <div class="flex items-center gap-1.5 pt-1">
+                    ${SWATCH_PRESETS.map(
+                      (sw, idx) =>
+                        `<button type="button" title="${escapeHtml(sw.name)}" onclick="selectSwatch(${idx})" class="w-6 h-6 rounded-full border-2 transition ${
+                          state.selectedSwatchIdx === idx ? 'border-stone-900 scale-110' : 'border-white'
+                        }" style="background:${sw.grad}"></button>`
+                    ).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- SMART MARKET SELLING PRICE ADVISOR -->
+              <div id="price-advisor-panel" class="rounded-2xl border border-sand bg-ivory/50 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-maroon-soft text-maroon flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg>
+                    </span>
+                    <div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="text-xs font-bold text-stone-900">Smart Market Price Advisor</h3>
+                        <span id="advisor-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-light text-gold-dark">Instant Market Engine</span>
+                      </div>
+                      <p class="text-[11px] text-stone-500">Chennai Market + Photo Visual Analysis</p>
+                    </div>
+                  </div>
+                  <button type="button" id="btn-ai-price-suggest" onclick="fetchGeminiPriceSuggestion()" class="px-3 py-1.5 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-[11px] font-semibold shadow-xs transition flex items-center gap-1.5 disabled:opacity-60">
+                    <span>✨ Analyze Photo &amp; Suggest Price with AI</span>
+                  </button>
+                </div>
+
+                <div id="price-advisor-body" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Pricing Inputs -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Wholesale Price (₹)</label>
+                  <input type="number" id="saree-wholesale" min="0" step="1" required placeholder="950" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Extra Freight/Pkg (₹)</label>
+                  <input type="number" id="saree-extra" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-600 mb-1">Target Selling Price (₹)</label>
+                  <input type="number" id="saree-price" min="0" step="1" required placeholder="1650" class="w-full px-3 py-2 rounded-xl border border-sand bg-ivory/40 focus:bg-white text-sm font-semibold" />
+                </div>
+              </div>
+
+              <!-- Live Traffic-Light Margin Guardrail -->
+              <div id="margin-guardrail-box" class="rounded-xl p-4 border border-sand bg-ivory/60 space-y-2 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Margin Guardrail</span>
+                  <span id="guardrail-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700">Enter Prices</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+                  <div>
+                    <p class="text-[10px] text-stone-500 uppercase font-semibold">True Landed</p>
+                    <p id="calc-landed" class="font-bold text-stone-900">₹0</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-500 uppercase font-semibold">Min Floor (+15%)</p>
+                    <p id="calc-floor" class="font-bold text-stone-900">₹0</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-500 uppercase font-semibold">Est. Profit</p>
+                    <p id="calc-profit" class="font-bold text-stone-900">₹0</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-stone-500 uppercase font-semibold">Gross Margin</p>
+                    <p id="calc-margin" class="font-bold text-stone-900">0.0%</p>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-sm font-semibold shadow-sm transition">
+                Add Saree to Inventory
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- COMPACT LOGGED WHOLESALE LOTS LIST -->
+        <section class="mt-6 bg-white rounded-2xl border border-sand p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-stone-900">Logged Wholesale Lots (${state.lots.length})</h3>
+              <p class="text-xs text-stone-500">Deleting a lot unlinks its sarees to Direct Entry so you never lose your saree records.</p>
+            </div>
+          </div>
+          ${
+            state.lots.length === 0
+              ? `<p class="text-xs text-stone-400 py-4 text-center">No wholesale lots logged yet. You can log a lot above or add sarees directly.</p>`
+              : `<div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left whitespace-nowrap">
+                    <thead class="text-[11px] uppercase tracking-wider text-stone-500 bg-ivory border-y border-sand">
+                      <tr>
+                        <th class="py-2 px-3 font-semibold">Lot ID</th>
+                        <th class="py-2 px-3 font-semibold">Date</th>
+                        <th class="py-2 px-3 font-semibold">Wholesaler</th>
+                        <th class="py-2 px-3 font-semibold">Hub</th>
+                        <th class="py-2 px-3 font-semibold text-right">Qty</th>
+                        <th class="py-2 px-3 font-semibold text-right">Investment</th>
+                        <th class="py-2 px-3 font-semibold text-right">Extra/Pc</th>
+                        <th class="py-2 px-3 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sand/70">
+                      ${state.lots
+                        .map(
+                          (l) => `
+                          <tr class="hover:bg-ivory/50">
+                            <td class="py-2.5 px-3 font-mono font-bold text-maroon">${escapeHtml(l.id)}</td>
+                            <td class="py-2.5 px-3 text-stone-600">${escapeHtml(l.purchaseDate)}</td>
+                            <td class="py-2.5 px-3 font-semibold text-stone-900">${escapeHtml(l.wholesaler)}</td>
+                            <td class="py-2.5 px-3 text-stone-700">${escapeHtml(l.hub)}</td>
+                            <td class="py-2.5 px-3 text-right">${l.qty}</td>
+                            <td class="py-2.5 px-3 text-right font-semibold">${formatINR(l.totalInvestment)}</td>
+                            <td class="py-2.5 px-3 text-right text-stone-600">${formatINR(l.extraCostPerPc)}</td>
+                            <td class="py-2.5 px-3 text-right">
+                              <button type="button" onclick="openDeleteModal('lot', '${escapeHtml(l.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-sand text-stone-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-[11px] font-semibold transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/></svg>
+                                Delete
+                              </button>
+                            </td>
+                          </tr>
+                        `
+                        )
+                        .join('')}
+                    </tbody>
+                  </table>
+                </div>`
+          }
+        </section>
+      `;
+    }
+
+    function pickHubChip(inputId, hubValue) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = hubValue;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function selectSwatch(idx) {
+      state.selectedSwatchIdx = idx;
+      const colorInput = document.getElementById('saree-color');
+      if (colorInput) colorInput.value = SWATCH_PRESETS[idx].name;
+      renderApp();
+    }
+
+    function initAddStockListeners() {
+      // Lot live preview
+      const lotIds = ['lot-qty', 'lot-bill', 'lot-transport', 'lot-packaging'];
+      const updateLotPreview = () => {
+        const qty = Math.max(1, Number(document.getElementById('lot-qty').value) || 0);
+        const bill = Number(document.getElementById('lot-bill').value) || 0;
+        const transport = Number(document.getElementById('lot-transport').value) || 0;
+        const packaging = Number(document.getElementById('lot-packaging').value) || 0;
+        const total = bill + transport + packaging;
+        const extraPerPc = (transport + packaging) / qty;
+        document.getElementById('lot-preview-total').textContent = formatINR(total);
+        document.getElementById('lot-preview-extra').textContent = formatINR(extraPerPc);
+      };
+      lotIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateLotPreview);
+      });
+
+      // Saree form listeners
+      const lotSel = document.getElementById('saree-lot');
+      const hubInput = document.getElementById('saree-hub');
+      const wholesalerInput = document.getElementById('saree-wholesaler');
+      const dateInput = document.getElementById('saree-date');
+      const nameInput = document.getElementById('saree-name');
+      const catSel = document.getElementById('saree-category');
+      const fabricInput = document.getElementById('saree-fabric');
+      const colorInput = document.getElementById('saree-color');
+      const blouseSel = document.getElementById('saree-blouse');
+      const washSel = document.getElementById('saree-wash');
+      const skuInput = document.getElementById('saree-sku');
+      const wholesaleInput = document.getElementById('saree-wholesale');
+      const extraInput = document.getElementById('saree-extra');
+      const priceInput = document.getElementById('saree-price');
+      const photoInput = document.getElementById('saree-photo');
+
+      const updateSku = () => {
+        const prefix = getHubPrefix(hubInput.value);
+        const catCode = CATEGORY_CODES[catSel.value] || 'SAR';
+        const seq = String(state.sarees.length + 1).padStart(3, '0');
+        skuInput.value = `${prefix}-${catCode}-${seq}`;
+      };
+
+      const updateMarginBox = () => {
+        const wholesale = Number(wholesaleInput.value) || 0;
+        const extra = Number(extraInput.value) || 0;
+        const price = Number(priceInput.value) || 0;
+        const landed = wholesale + extra;
+        const floor = Math.ceil(landed * 1.15);
+        const profit = price - landed;
+        const margin = price > 0 ? (profit / price) * 100 : 0;
+
+        document.getElementById('calc-landed').textContent = formatINR(landed);
+        document.getElementById('calc-floor').textContent = formatINR(floor);
+        document.getElementById('calc-profit').textContent = formatINR(profit);
+        document.getElementById('calc-margin').textContent = formatPct(margin);
+
+        const box = document.getElementById('margin-guardrail-box');
+        const badge = document.getElementById('guardrail-badge');
+
+        if (price <= 0 && wholesale <= 0) {
+          box.className = 'rounded-xl p-4 border border-sand bg-ivory/60 space-y-2 transition';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700';
+          badge.textContent = 'Enter Prices';
+        } else if (margin >= 35) {
+          box.className = 'rounded-xl p-4 border border-emerald-300 bg-emerald-50/70 space-y-2 transition';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white';
+          badge.textContent = 'Healthy Margin (Green)';
+        } else if (margin >= 15) {
+          box.className = 'rounded-xl p-4 border border-amber-300 bg-amber-50/70 space-y-2 transition';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white';
+          badge.textContent = 'Low / Clearance Zone (Amber)';
+        } else {
+          box.className = 'rounded-xl p-4 border border-rose-300 bg-rose-50/70 space-y-2 transition';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white';
+          badge.textContent = 'Below Guardrail (Red)';
+        }
+      };
+
+      lotSel.addEventListener('change', () => {
+        const lot = state.lots.find((l) => l.id === lotSel.value);
+        if (lot) {
+          hubInput.value = lot.hub;
+          wholesalerInput.value = lot.wholesaler;
+          dateInput.value = lot.purchaseDate;
+          extraInput.value = Math.round(lot.extraCostPerPc);
+        } else {
+          extraInput.value = 0;
+        }
+        updateSku();
+        updateMarginBox();
+        computeInstantPriceSuggestion();
+      });
+
+      hubInput.addEventListener('input', () => {
+        updateSku();
+        computeInstantPriceSuggestion();
+      });
+      catSel.addEventListener('change', () => {
+        updateSku();
+        computeInstantPriceSuggestion();
+      });
+      [nameInput, fabricInput, colorInput].forEach((el) => {
+        if (el) el.addEventListener('input', computeInstantPriceSuggestion);
+      });
+      [blouseSel, washSel].forEach((el) => {
+        if (el) el.addEventListener('change', computeInstantPriceSuggestion);
+      });
+      wholesaleInput.addEventListener('input', () => {
+        updateMarginBox();
+        computeInstantPriceSuggestion();
+      });
+      extraInput.addEventListener('input', () => {
+        updateMarginBox();
+        computeInstantPriceSuggestion();
+      });
+      priceInput.addEventListener('input', updateMarginBox);
+
+      // Resize uploaded photo via canvas & run instant visual richness analysis
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+          state.pendingPhotoDataUrl = '';
+          state.photoVisualStats = null;
+          updatePhotoPreviewUI();
+          computeInstantPriceSuggestion();
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 480;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            state.photoVisualStats = analyzePhotoCanvas(canvas, ctx);
+            updatePhotoPreviewUI();
+            computeInstantPriceSuggestion();
+            showToast('Photo analyzed! Instant market price updated.');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      updateSku();
+      updateMarginBox();
+      computeInstantPriceSuggestion();
+    }
+
+    function updatePhotoPreviewUI() {
+      const wrap = document.getElementById('photo-preview-wrap');
+      const img = document.getElementById('photo-preview-img');
+      if (!wrap || !img) return;
+      if (state.pendingPhotoDataUrl) {
+        img.src = state.pendingPhotoDataUrl;
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    function clearPendingPhoto() {
+      state.pendingPhotoDataUrl = '';
+      state.photoVisualStats = null;
+      const input = document.getElementById('saree-photo');
+      if (input) input.value = '';
+      updatePhotoPreviewUI();
+      computeInstantPriceSuggestion();
+    }
+
+    /* -------------------- SMART MARKET PRICE ADVISOR -------------------- */
+    function analyzePhotoCanvas(canvas, ctx) {
+      try {
+        const w = canvas.width;
+        const h = canvas.height;
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let zariPixels = 0;
+        let satSum = 0;
+        let edgeSum = 0;
+        let sampleCount = 0;
+
+        // Sample every 2nd pixel for speed
+        for (let y = 0; y < h - 1; y += 2) {
+          for (let x = 0; x < w - 1; x += 2) {
+            const idx = (y * w + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+
+            // Warm gold / zari / metallic tone heuristic
+            if (r > 145 && g > 105 && b < 115 && r - b > 45 && r >= g) {
+              zariPixels++;
+            }
+
+            // Color saturation
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+            satSum += sat;
+
+            // Local contrast / weave & border intricacy
+            const rightIdx = (y * w + (x + 1)) * 4;
+            const diff =
+              Math.abs(r - data[rightIdx]) +
+              Math.abs(g - data[rightIdx + 1]) +
+              Math.abs(b - data[rightIdx + 2]);
+            if (diff > 48) edgeSum++;
+
+            sampleCount++;
+          }
+        }
+
+        const zariRatio = sampleCount > 0 ? zariPixels / sampleCount : 0;
+        const avgSat = sampleCount > 0 ? satSum / sampleCount : 0;
+        const intricacyRatio = sampleCount > 0 ? edgeSum / sampleCount : 0;
+
+        const tags = [];
+        let richnessBonus = 0;
+
+        if (zariRatio >= 0.08) {
+          tags.push('Rich Zari / Gold Tone');
+          richnessBonus += 0.07;
+        } else if (zariRatio >= 0.03) {
+          tags.push('Subtle Zari Accent');
+          richnessBonus += 0.03;
+        }
+
+        if (intricacyRatio >= 0.22) {
+          tags.push('Intricate Weave / Border');
+          richnessBonus += 0.05;
+        } else if (intricacyRatio >= 0.12) {
+          tags.push('Textured Pattern');
+          richnessBonus += 0.02;
+        }
+
+        if (avgSat >= 0.45) {
+          tags.push('Vibrant Festive Palette');
+          richnessBonus += 0.03;
+        } else {
+          tags.push('Elegant Pastel / Subtle Tone');
+        }
+
+        const summary = `Visual scan detected ${Math.round(zariRatio * 100)}% warm gold/zari tones, ${Math.round(avgSat * 100)}% color vibrancy, and ${Math.round(intricacyRatio * 100)}% weave/border detail density.`;
+        return { zariRatio, avgSat, intricacyRatio, richnessBonus, tags, summary };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function roundMarketPrice(val) {
+      if (val <= 0) return 0;
+      if (val < 500) return Math.ceil(val / 10) * 10;
+      return Math.ceil(val / 50) * 50;
+    }
+
+    function computeInstantPriceSuggestion() {
+      const catEl = document.getElementById('saree-category');
+      const fabricEl = document.getElementById('saree-fabric');
+      const hubEl = document.getElementById('saree-hub');
+      const blouseEl = document.getElementById('saree-blouse');
+      const washEl = document.getElementById('saree-wash');
+      const wholesaleEl = document.getElementById('saree-wholesale');
+      const extraEl = document.getElementById('saree-extra');
+      if (!catEl || !wholesaleEl) return;
+
+      const category = catEl.value;
+      const fabric = (fabricEl ? fabricEl.value : '').toLowerCase();
+      const hub = (hubEl ? hubEl.value : '').trim();
+      const blouse = blouseEl ? blouseEl.value : 'Contrast';
+      const wash = washEl ? washEl.value : 'Dry Clean Only';
+      const wholesale = Number(wholesaleEl.value) || 0;
+      const extra = Number(extraEl ? extraEl.value : 0) || 0;
+      const landed = wholesale + extra;
+
+      if (landed <= 0) {
+        state.priceAdvisor = {
+          mode: 'instant',
+          loading: false,
+          fallbackNote: '',
+          quickMovePrice: 0,
+          recommendedPrice: 0,
+          premiumPrice: 0,
+          visualObservations: state.photoVisualStats ? state.photoVisualStats.summary : '',
+          marketRationale: 'Enter Wholesale Price (and optional photo) to see Chennai market selling price suggestions.',
+          suggestedTags: state.photoVisualStats ? state.photoVisualStats.tags : [],
+        };
+        renderPriceAdvisorBody();
+        return;
+      }
+
+      // Base Chennai retail multipliers by category
+      const catMultipliers = {
+        'Daily & Office Wear': { quick: 1.32, rec: 1.48, prem: 1.65 },
+        'Festive & Semi-Formal': { quick: 1.45, rec: 1.68, prem: 1.95 },
+        'Bridal & Muhurtham': { quick: 1.60, rec: 1.90, prem: 2.25 },
+        'Bulk Gifting / Thamboolam': { quick: 1.24, rec: 1.36, prem: 1.50 },
+      };
+      const base = catMultipliers[category] || { quick: 1.38, rec: 1.58, prem: 1.80 };
+
+      let bonus = 0;
+      const tags = state.photoVisualStats ? [...state.photoVisualStats.tags] : [];
+
+      // Fabric / weave premium signals in Chennai market
+      if (/kanjivaram|kancheepuram|pure silk|banarasi|handloom|tussar/.test(fabric)) {
+        bonus += 0.10;
+        tags.push('Heirloom / Silk Appeal');
+      } else if (/soft silk|organza|tissue|silk cotton|chanderi|linen/.test(fabric)) {
+        bonus += 0.05;
+        tags.push('Boutique Drape');
+      } else if (/chettinad|mulmul|cotton|sungudi/.test(fabric)) {
+        tags.push('Chennai Summer Favorite');
+      }
+
+      // Blouse & wash-care adjustments
+      if (blouse === 'Contrast') {
+        bonus += 0.05;
+        tags.push('Contrast Blouse');
+      } else if (blouse === 'No Blouse') {
+        bonus -= 0.04;
+      }
+      if (wash === 'Dry Clean Only') bonus += 0.03;
+
+      // Visual canvas richness bonus
+      if (state.photoVisualStats) {
+        bonus += state.photoVisualStats.richnessBonus;
+      }
+
+      const floorMin = Math.ceil(landed * 1.15);
+      const quickMovePrice = Math.max(floorMin, roundMarketPrice(landed * (base.quick + bonus * 0.6)));
+      const recommendedPrice = Math.max(quickMovePrice + 50, roundMarketPrice(landed * (base.rec + bonus)));
+      const premiumPrice = Math.max(recommendedPrice + 100, roundMarketPrice(landed * (base.prem + bonus * 1.2)));
+
+      state.priceAdvisor = {
+        mode: 'instant',
+        loading: false,
+        fallbackNote: '',
+        quickMovePrice,
+        recommendedPrice,
+        premiumPrice,
+        visualObservations: state.photoVisualStats
+          ? state.photoVisualStats.summary
+          : 'Upload a saree photo for visual zari, color vibrancy, and border intricacy scoring.',
+        marketRationale: `Calibrated for Chennai ${category} retail (${hub || 'Direct'} sourcing, ${blouse} blouse) while protecting your ${formatINR(landed)} landed cost.`,
+        suggestedTags: Array.from(new Set(tags)).slice(0, 4),
+      };
+      renderPriceAdvisorBody();
+    }
+
+    async function fetchGeminiPriceSuggestion() {
+      const wholesale = Number(document.getElementById('saree-wholesale')?.value) || 0;
+      const extra = Number(document.getElementById('saree-extra')?.value) || 0;
+      const landed = wholesale + extra;
+
+      if (landed <= 0) {
+        showToast('Please enter Wholesale Price first so AI can calculate margins.', 'warn');
+        return;
+      }
+
+      const name = document.getElementById('saree-name')?.value.trim() || 'Unnamed Saree';
+      const category = document.getElementById('saree-category')?.value || '';
+      const fabric = document.getElementById('saree-fabric')?.value.trim() || 'Not specified';
+      const color = document.getElementById('saree-color')?.value.trim() || 'Not specified';
+      const hub = document.getElementById('saree-hub')?.value.trim() || 'Direct';
+      const blouse = document.getElementById('saree-blouse')?.value || '';
+      const wash = document.getElementById('saree-wash')?.value || '';
+
+      state.priceAdvisor.loading = true;
+      state.priceAdvisor.fallbackNote = '';
+      renderPriceAdvisorBody();
+
+      const btn = document.getElementById('btn-ai-price-suggest');
+      if (btn) btn.disabled = true;
+
+      const promptText = `You are a Chennai saree retail pricing expert familiar with T. Nagar, Mylapore, Sowcarpet, and Chennai Instagram/WhatsApp boutique pricing.
+Analyze the uploaded saree image (if provided) and the product details below to suggest realistic INR selling prices for a Chennai reseller:
+- Saree Name: ${name}
+- Category: ${category}
+- Fabric / Weave: ${fabric}
+- Color: ${color}
+- Sourcing Hub: ${hub}
+- Blouse Included: ${blouse}
+- Wash Care: ${wash}
+- Wholesale Price: ₹${wholesale}
+- True Landed Cost (with freight/packaging): ₹${landed}
+
+Ensure quickMovePrice is at least 15% above True Landed Cost (₹${Math.ceil(landed * 1.15)}), recommendedPrice is the sweet-spot final selling price for Chennai buyers, and premiumPrice is the boutique/Instagram ceiling price. Return concise, practical observations.`;
+
+      const parts = [{ text: promptText }];
+      if (state.pendingPhotoDataUrl && state.pendingPhotoDataUrl.includes('base64,')) {
+        const base64Data = state.pendingPhotoDataUrl.split('base64,')[1];
+        parts.push({
+          inlineData: {
+            mimeType: 'image/jpeg',
+            data: base64Data,
+          },
+        });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              quickMovePrice: { type: 'INTEGER' },
+              recommendedPrice: { type: 'INTEGER' },
+              premiumPrice: { type: 'INTEGER' },
+              visualObservations: { type: 'STRING' },
+              marketRationale: { type: 'STRING' },
+              suggestedTags: {
+                type: 'ARRAY',
+                items: { type: 'STRING' },
+              },
+            },
+            required: [
+              'quickMovePrice',
+              'recommendedPrice',
+              'premiumPrice',
+              'visualObservations',
+              'marketRationale',
+              'suggestedTags',
+            ],
+          },
+        },
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const delays = [1000, 2000, 4000];
+      let parsed = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty AI response');
+          parsed = JSON.parse(rawText);
+          break;
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      if (btn) btn.disabled = false;
+
+      if (parsed && Number(parsed.recommendedPrice) > 0) {
+        state.priceAdvisor = {
+          mode: 'ai',
+          loading: false,
+          fallbackNote: '',
+          quickMovePrice: Math.round(Number(parsed.quickMovePrice) || 0),
+          recommendedPrice: Math.round(Number(parsed.recommendedPrice) || 0),
+          premiumPrice: Math.round(Number(parsed.premiumPrice) || 0),
+          visualObservations: parsed.visualObservations || '',
+          marketRationale: parsed.marketRationale || '',
+          suggestedTags: Array.isArray(parsed.suggestedTags) ? parsed.suggestedTags.slice(0, 4) : [],
+        };
+        renderPriceAdvisorBody();
+        showToast('✨ Gemini AI Vision price suggestion ready!');
+      } else {
+        computeInstantPriceSuggestion();
+        state.priceAdvisor.fallbackNote = 'AI service unavailable right now — showing Instant Chennai Market + Photo Engine estimate.';
+        renderPriceAdvisorBody();
+      }
+    }
+
+    function applySuggestedPrice(price) {
+      const priceInput = document.getElementById('saree-price');
+      if (!priceInput) return;
+      priceInput.value = Math.round(Number(price) || 0);
+      priceInput.dispatchEvent(new Event('input', { bubbles: true }));
+      showToast(`Applied ${formatINR(price)} to Target Selling Price!`);
+    }
+
+    function renderPriceAdvisorBody() {
+      const body = document.getElementById('price-advisor-body');
+      const badge = document.getElementById('advisor-mode-badge');
+      if (!body || !badge) return;
+
+      const adv = state.priceAdvisor;
+      const wholesale = Number(document.getElementById('saree-wholesale')?.value) || 0;
+      const extra = Number(document.getElementById('saree-extra')?.value) || 0;
+      const landed = wholesale + extra;
+
+      if (adv.mode === 'ai') {
+        badge.textContent = '✨ Gemini AI Vision';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-maroon text-white';
+      } else {
+        badge.textContent = 'Instant Market Engine';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-light text-gold-dark';
+      }
+
+      if (adv.loading) {
+        body.innerHTML = `
+          <div class="py-5 text-center space-y-2">
+            <div class="inline-block w-5 h-5 border-2 border-maroon border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs font-semibold text-stone-700">Analyzing saree photo &amp; Chennai retail benchmarks with Gemini AI...</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (adv.recommendedPrice <= 0) {
+        body.innerHTML = `
+          <p class="text-xs text-stone-500">${escapeHtml(adv.marketRationale)}</p>
+          ${adv.visualObservations ? `<p class="text-[11px] text-stone-600 bg-white rounded-xl p-2.5 border border-sand">${escapeHtml(adv.visualObservations)}</p>` : ''}
+        `;
+        return;
+      }
+
+      const tiers = [
+        { label: 'Quick-Move', sub: 'Fast turnover', price: adv.quickMovePrice, highlight: false },
+        { label: 'Recommended Final', sub: 'Chennai sweet spot', price: adv.recommendedPrice, highlight: true },
+        { label: 'Boutique Premium', sub: 'Instagram / festive', price: adv.premiumPrice, highlight: false },
+      ];
+
+      body.innerHTML = `
+        ${adv.fallbackNote ? `<p class="text-[11px] text-amber-700 bg-amber-50/70 border border-amber-300 rounded-lg px-2.5 py-1.5">${escapeHtml(adv.fallbackNote)}</p>` : ''}
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          ${tiers
+            .map((t) => {
+              const profit = t.price - landed;
+              const margin = t.price > 0 ? (profit / t.price) * 100 : 0;
+              return `
+                <div class="rounded-xl p-3 border flex flex-col justify-between gap-2 ${
+                  t.highlight
+                    ? 'bg-maroon-soft/60 border-maroon/40 ring-1 ring-maroon/20'
+                    : 'bg-white border-sand'
+                }">
+                  <div>
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold uppercase tracking-wide ${t.highlight ? 'text-maroon' : 'text-stone-500'}">${t.label}</span>
+                      ${t.highlight ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-maroon text-white">BEST</span>' : ''}
+                    </div>
+                    <p class="text-lg font-extrabold text-stone-900 mt-0.5">${formatINR(t.price)}</p>
+                    <p class="text-[11px] font-semibold ${profit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+                      +${formatINR(profit)} (${formatPct(margin)})
+                    </p>
+                  </div>
+                  <button type="button" onclick="applySuggestedPrice(${t.price})" class="w-full py-1.5 rounded-lg text-[11px] font-semibold transition ${
+                    t.highlight
+                      ? 'bg-maroon hover:bg-maroon-dark text-white'
+                      : 'bg-ivory hover:bg-maroon-soft hover:text-maroon border border-sand text-stone-700'
+                  }">
+                    Apply ${formatINR(t.price)}
+                  </button>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="rounded-xl bg-white border border-sand p-3 space-y-1.5 text-xs">
+          ${adv.visualObservations ? `<p class="text-stone-700"><strong class="text-stone-900">Photo &amp; Visual Notes:</strong> ${escapeHtml(adv.visualObservations)}</p>` : ''}
+          ${adv.marketRationale ? `<p class="text-stone-600"><strong class="text-stone-900">Chennai Market Logic:</strong> ${escapeHtml(adv.marketRationale)}</p>` : ''}
+          ${
+            adv.suggestedTags && adv.suggestedTags.length > 0
+              ? `<div class="flex flex-wrap gap-1.5 pt-1">
+                  ${adv.suggestedTags.map((tag) => `<span class="px-2 py-0.5 rounded-full bg-maroon-soft text-maroon text-[10px] font-semibold">${escapeHtml(tag)}</span>`).join('')}
+                </div>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function handleAddLot(e) {
+      e.preventDefault();
+      const id = document.getElementById('lot-id').value.trim() || getNextLotId();
+      const purchaseDate = document.getElementById('lot-date').value || todayISO();
+      const wholesaler = document.getElementById('lot-wholesaler').value.trim();
+      const hub = document.getElementById('lot-hub').value.trim();
+      const qty = Math.max(1, Number(document.getElementById('lot-qty').value) || 1);
+      const bill = Number(document.getElementById('lot-bill').value) || 0;
+      const transport = Number(document.getElementById('lot-transport').value) || 0;
+      const packaging = Number(document.getElementById('lot-packaging').value) || 0;
+      const totalInvestment = bill + transport + packaging;
+      const extraCostPerPc = (transport + packaging) / qty;
+
+      if (state.lots.some((l) => l.id.toLowerCase() === id.toLowerCase())) {
+        showToast(`Lot ID ${id} already exists. Please use a unique ID.`, 'error');
+        return;
+      }
+
+      rememberHub(hub);
+      const newLot = {
+        id,
+        purchaseDate,
+        wholesaler,
+        hub,
+        qty,
+        bill,
+        transport,
+        packaging,
+        totalInvestment,
+        extraCostPerPc,
+      };
+      state.lots.push(newLot);
+
+      saveState();
+      syncActionToSheet('upsertLot', newLot);
+      renderApp();
+      showToast(`Wholesale Lot ${id} saved!`);
+    }
+
+    async function handleAddSaree(e) {
+      e.preventDefault();
+      const lotId = document.getElementById('saree-lot').value || '';
+      const sku = document.getElementById('saree-sku').value.trim();
+      const hub = document.getElementById('saree-hub').value.trim();
+      const wholesaler = document.getElementById('saree-wholesaler').value.trim();
+      const name = document.getElementById('saree-name').value.trim();
+      const purchaseDate = document.getElementById('saree-date').value || todayISO();
+      const category = document.getElementById('saree-category').value;
+      const fabric = document.getElementById('saree-fabric').value.trim();
+      const color = document.getElementById('saree-color').value.trim();
+      const blouse = document.getElementById('saree-blouse').value;
+      const washCare = document.getElementById('saree-wash').value;
+      const wholesalePrice = Number(document.getElementById('saree-wholesale').value) || 0;
+      const extraCost = Number(document.getElementById('saree-extra').value) || 0;
+      const sellingPrice = Number(document.getElementById('saree-price').value) || 0;
+      const landedCost = wholesalePrice + extraCost;
+
+      if (state.sarees.some((s) => s.sku.toLowerCase() === sku.toLowerCase())) {
+        showToast(`SKU ${sku} already exists. Please use a unique SKU.`, 'error');
+        return;
+      }
+
+      rememberHub(hub);
+      const newId = 'SAR-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      const hasPhoto = Boolean(state.pendingPhotoDataUrl);
+      if (hasPhoto) {
+        await idbPutPhoto(newId, state.pendingPhotoDataUrl);
+      }
+
+      const newSaree = {
+        id: newId,
+        lotId,
+        sku,
+        hub,
+        wholesaler,
+        name,
+        purchaseDate,
+        category,
+        fabric,
+        color,
+        blouse,
+        washCare,
+        wholesalePrice,
+        extraCost,
+        landedCost,
+        sellingPrice,
+        status: 'In Stock',
+        swatch: SWATCH_PRESETS[state.selectedSwatchIdx].grad,
+        photo: '',
+        hasPhoto,
+        aiNotes: state.priceAdvisor.visualObservations || '',
+        suggestedTags: state.priceAdvisor.suggestedTags || [],
+      };
+      state.sarees.push(newSaree);
+
+      state.pendingPhotoDataUrl = '';
+      state.photoVisualStats = null;
+      state.priceAdvisor = {
+        mode: 'instant',
+        loading: false,
+        fallbackNote: '',
+        quickMovePrice: 0,
+        recommendedPrice: 0,
+        premiumPrice: 0,
+        visualObservations: '',
+        marketRationale: '',
+        suggestedTags: [],
+      };
+      saveState();
+      syncActionToSheet('upsertSaree', newSaree);
+      renderApp();
+      showToast(`Saree ${sku} added to inventory!`);
+    }
+
+    /* ==================== VIEW 4: WHOLESALER SCORECARD ==================== */
+    function renderWholesalersView() {
+      const map = {};
+      const ensureVendor = (name) => {
+        const clean = String(name || '').trim();
+        if (!clean) return null;
+        const key = clean.toLowerCase();
+        if (!map[key]) {
+          map[key] = {
+            name: clean,
+            hubs: new Set(),
+            lots: 0,
+            piecesBought: 0,
+            piecesSold: 0,
+            defects: 0,
+            invested: 0,
+            revenue: 0,
+            netProfit: 0,
+          };
+        }
+        return map[key];
+      };
+
+      state.lots.forEach((lot) => {
+        const v = ensureVendor(lot.wholesaler);
+        if (!v) return;
+        v.lots += 1;
+        v.piecesBought += Number(lot.qty) || 0;
+        v.invested += Number(lot.totalInvestment) || 0;
+        if (lot.hub) v.hubs.add(lot.hub);
+      });
+
+      state.sarees.forEach((s) => {
+        let vendorName = s.wholesaler;
+        if (!vendorName && s.lotId) {
+          const lot = state.lots.find((l) => l.id === s.lotId);
+          if (lot) vendorName = lot.wholesaler;
+        }
+        const v = ensureVendor(vendorName);
+        if (!v) return;
+        if (s.hub) v.hubs.add(s.hub);
+        if (!s.lotId) {
+          v.piecesBought += 1;
+          v.invested += Number(s.landedCost) || 0;
+        }
+        if (s.status === 'Damaged') v.defects += 1;
+        if (s.status === 'Sold') {
+          const sale = getSaleForSaree(s.id);
+          v.piecesSold += 1;
+          if (sale) {
+            v.revenue += Number(sale.soldPrice) || 0;
+            v.netProfit += getSareeNetProfit(s);
+          }
+        }
+      });
+
+      const vendors = Object.values(map).sort((a, b) => b.netProfit - a.netProfit);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs">
+            <h2 class="text-base font-bold text-stone-900">Wholesaler Scorecard</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Compare sell-through speed, defects, and net margins across your wholesale suppliers.</p>
+          </div>
+
+          ${
+            vendors.length === 0
+              ? `<div class="bg-white rounded-2xl border border-sand p-10 text-center space-y-3">
+                   <p class="text-sm font-bold text-stone-800">No Wholesalers Tracked Yet</p>
+                   <p class="text-xs text-stone-500 max-w-md mx-auto">Log a wholesale lot or enter a Wholesaler/Source name when adding a saree to automatically build your supplier scorecard.</p>
+                   <button type="button" onclick="switchTab('add')" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs font-semibold transition">Add Stock</button>
+                 </div>`
+              : `<div class="bg-white rounded-2xl border border-sand shadow-xs overflow-hidden">
+                   <div class="overflow-x-auto">
+                     <table class="w-full text-xs text-left whitespace-nowrap">
+                       <thead class="text-[11px] uppercase tracking-wider text-stone-500 bg-ivory border-b border-sand">
+                         <tr>
+                           <th class="py-3 px-4 font-semibold">Wholesaler</th>
+                           <th class="py-3 px-4 font-semibold">Hub(s)</th>
+                           <th class="py-3 px-4 font-semibold text-right">Lots</th>
+                           <th class="py-3 px-4 font-semibold text-right">Bought</th>
+                           <th class="py-3 px-4 font-semibold text-right">Sold</th>
+                           <th class="py-3 px-4 font-semibold text-right">Sell-Through</th>
+                           <th class="py-3 px-4 font-semibold text-right">Defects</th>
+                           <th class="py-3 px-4 font-semibold text-right">Invested</th>
+                           <th class="py-3 px-4 font-semibold text-right">Revenue</th>
+                           <th class="py-3 px-4 font-semibold text-right">Net Profit</th>
+                           <th class="py-3 px-4 font-semibold text-right">Avg Margin</th>
+                         </tr>
+                       </thead>
+                       <tbody class="divide-y divide-sand/70">
+                         ${vendors
+                           .map((v) => {
+                             const sellThrough = v.piecesBought > 0 ? (v.piecesSold / v.piecesBought) * 100 : 0;
+                             const avgMargin = v.revenue > 0 ? (v.netProfit / v.revenue) * 100 : 0;
+                             return `
+                               <tr class="hover:bg-ivory/50">
+                                 <td class="py-3 px-4 font-bold text-stone-900">${escapeHtml(v.name)}</td>
+                                 <td class="py-3 px-4 text-stone-600">${escapeHtml(Array.from(v.hubs).join(', ') || 'Direct')}</td>
+                                 <td class="py-3 px-4 text-right">${v.lots}</td>
+                                 <td class="py-3 px-4 text-right">${v.piecesBought}</td>
+                                 <td class="py-3 px-4 text-right font-semibold text-maroon">${v.piecesSold}</td>
+                                 <td class="py-3 px-4 text-right font-semibold">${formatPct(sellThrough)}</td>
+                                 <td class="py-3 px-4 text-right ${v.defects > 0 ? 'text-rose-700 font-bold' : 'text-stone-500'}">${v.defects}</td>
+                                 <td class="py-3 px-4 text-right">${formatINR(v.invested)}</td>
+                                 <td class="py-3 px-4 text-right font-semibold">${formatINR(v.revenue)}</td>
+                                 <td class="py-3 px-4 text-right font-bold ${v.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(v.netProfit)}</td>
+                                 <td class="py-3 px-4 text-right font-semibold">${formatPct(avgMargin)}</td>
+                               </tr>
+                             `;
+                           })
+                           .join('')}
+                       </tbody>
+                     </table>
+                   </div>
+                 </div>`
+          }
+        </div>
+      `;
+    }
+
+    /* ==================== VIEW 5: CLEARANCE RADAR ==================== */
+    function updateClearanceDiscount(sareeId, val) {
+      state.clearanceDiscounts[sareeId] = Number(val) || 0;
+      renderApp();
+    }
+
+    function renderClearanceView() {
+      const items = getClearanceItems();
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs">
+            <h2 class="text-base font-bold text-stone-900">Clearance Radar</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Automatically surfaces In-Stock sarees aged 30+ days (Slow Movers) and the last unsold piece of a multi-piece wholesale lot (Broken Sets).</p>
+          </div>
+
+          ${
+            items.length === 0
+              ? `<div class="bg-white rounded-2xl border border-sand p-10 text-center">
+                   <p class="text-sm font-bold text-emerald-700">All Clear — Zero Slow Movers or Broken Sets</p>
+                   <p class="text-xs text-stone-500 mt-1">Flagged sarees will appear here automatically with a discount simulator to help you clear stock profitably.</p>
+                 </div>`
+              : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${items
+                    .map(({ saree, age, isSlowMover, isBrokenSet }) => {
+                      const discPct = state.clearanceDiscounts[saree.id] ?? 15;
+                      const origPrice = Number(saree.sellingPrice) || 0;
+                      const landed = Number(saree.landedCost) || 0;
+                      const discPrice = Math.round(origPrice * (1 - discPct / 100));
+                      const profit = discPrice - landed;
+                      const isAboveCost = discPrice >= landed;
+
+                      return `
+                        <div class="bg-white rounded-2xl border border-sand p-5 shadow-xs space-y-3">
+                          <div class="flex items-start justify-between gap-2">
+                            <div>
+                              <span class="text-xs font-mono font-bold text-maroon">${escapeHtml(saree.sku)}</span>
+                              <h3 class="text-sm font-bold text-stone-900 mt-0.5">${escapeHtml(saree.name)}</h3>
+                              <p class="text-xs text-stone-500">${escapeHtml(saree.hub)} • ${age} days in stock</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                              ${isSlowMover ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Slow Mover (30+d)</span>' : ''}
+                              ${isBrokenSet ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Broken Set (Last Pc)</span>' : ''}
+                            </div>
+                          </div>
+
+                          <div class="rounded-xl p-3.5 bg-ivory/70 border border-sand space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                              <span class="font-semibold text-stone-700">Quick Discount Simulator</span>
+                              <span class="font-bold text-maroon">${discPct}% OFF</span>
+                            </div>
+                            <input
+                              type="range"
+                              min="0"
+                              max="60"
+                              step="5"
+                              value="${discPct}"
+                              oninput="updateClearanceDiscount('${saree.id}', this.value)"
+                              class="w-full accent-maroon cursor-pointer"
+                            />
+                            <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+                              <div>
+                                <p class="text-[10px] text-stone-500 uppercase font-semibold">Landed Cost</p>
+                                <p class="font-bold text-stone-800">${formatINR(landed)}</p>
+                              </div>
+                              <div>
+                                <p class="text-[10px] text-stone-500 uppercase font-semibold">Clearance Price</p>
+                                <p class="font-bold text-maroon">${formatINR(discPrice)}</p>
+                              </div>
+                              <div class="text-right">
+                                <p class="text-[10px] text-stone-500 uppercase font-semibold">Result</p>
+                                <p class="font-bold ${isAboveCost ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(profit)}</p>
+                              </div>
+                            </div>
+                            <p class="text-[11px] font-semibold ${isAboveCost ? 'text-emerald-700' : 'text-rose-700'}">
+                              ${isAboveCost ? 'Above True Landed Cost — Safe to clear' : 'Below True Landed Cost — Loss alert'}
+                            </p>
+                          </div>
+
+                          <div class="flex items-center justify-end gap-2">
+                            <button type="button" onclick="openSaleModal('${saree.id}')" class="px-4 py-2 rounded-xl bg-maroon hover:bg-maroon-dark text-white text-xs font-semibold transition">Record Clearance Sale</button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    /* ==================== BACKUP & CLEAR DATA ==================== */
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          lots: state.lots,
+          sarees: state.sarees,
+          sales: state.sales,
+          customHubs: state.customHubs,
+        },
+        null,
+        2
+      );
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vastradesk-backup-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state.lots = Array.isArray(parsed.lots) ? parsed.lots : [];
+          state.sarees = Array.isArray(parsed.sarees) ? parsed.sarees : [];
+          state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+          state.customHubs = Array.isArray(parsed.customHubs) ? parsed.customHubs : [];
+          saveState();
+          renderApp();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup JSON file.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearAllData() {
+      state.lots = [];
+      state.sarees = [];
+      state.sales = [];
+      state.customHubs = [];
+      state.clearanceDiscounts = {};
+      state.filters = { search: '', category: 'All', status: 'All', hub: 'All' };
+      localStorage.removeItem(STORAGE_KEY);
+      idbClearPhotos();
+      closeClearModal();
+      renderApp();
+      showToast('All local data & cached photos cleared.');
+    }
+
+    /* ==================== DELETE LOT / SAREE MODAL ==================== */
+    function openDeleteModal(type, id) {
+      state.pendingDelete = { type, id };
+      const titleEl = document.getElementById('delete-modal-title');
+      const descEl = document.getElementById('delete-modal-desc');
+
+      if (type === 'saree') {
+        const s = state.sarees.find((item) => item.id === id);
+        titleEl.textContent = `Delete Saree ${s ? s.sku : ''}?`;
+        descEl.textContent =
+          'This will permanently delete this saree and any linked sale record, then recalculate your Dashboard KPIs, Lot Breakeven, Wholesaler Scorecard, and Clearance Radar.';
+      } else if (type === 'lot') {
+        const l = state.lots.find((item) => item.id === id);
+        const linkedCount = state.sarees.filter((s) => s.lotId === id).length;
+        titleEl.textContent = `Delete Wholesale Lot ${l ? l.id : ''}?`;
+        descEl.textContent =
+          linkedCount > 0
+            ? `This will remove the lot and unlink ${linkedCount} saree(s) to Direct Entry so you keep your saree records intact.`
+            : 'This will permanently remove this wholesale lot and recalculate your Dashboard KPIs and Wholesaler Scorecard.';
+      }
+
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      state.pendingDelete = null;
+      const modal = document.getElementById('delete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteEntry() {
+      if (!state.pendingDelete) return;
+      const { type, id } = state.pendingDelete;
+
+      if (type === 'saree') {
+        const target = state.sarees.find((s) => s.id === id);
+        state.sarees = state.sarees.filter((s) => s.id !== id);
+        state.sales = state.sales.filter((sale) => sale.sareeId !== id);
+        delete state.clearanceDiscounts[id];
+        idbDeletePhoto(id);
+        saveState();
+        if (target) syncActionToSheet('deleteSaree', { sku: target.sku });
+        closeDeleteModal();
+        renderApp();
+        showToast(`Saree ${target ? target.sku : ''} deleted.`);
+      } else if (type === 'lot') {
+        state.lots = state.lots.filter((l) => l.id !== id);
+        state.sarees.forEach((s) => {
+          if (s.lotId === id) {
+            s.lotId = '';
+          }
+        });
+        saveState();
+        syncActionToSheet('deleteLot', { lotId: id });
+        closeDeleteModal();
+        renderApp();
+        showToast(`Wholesale Lot ${id} deleted. Linked sarees converted to Direct Entry.`);
+      }
+    }
+
+    /* ==================== INIT ==================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      loadState();
+      loadSheetsConfig();
+      await initPhotoCache();
+      renderApp();
+      updateSyncStatusUI();
+    });
+  </script>
+</body>
+</html>
